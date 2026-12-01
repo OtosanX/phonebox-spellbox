@@ -2,6 +2,7 @@
 
 - Select **Check for updates** in Windows SpellBox Settings, or turn on the optional daily check to show available updates on the panel. The companion checks published releases for its release channel. Downloads and installs are manual.
 - In WoW, type `/pbversion` to show the installed PhoneBox Spellbook version and where to get updates.
+- A live update to the widget no longer interrupts a home-tile hold.
 
 ## Changes carried forward from beta 6
 

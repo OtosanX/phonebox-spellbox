@@ -118,8 +118,20 @@ async function publish(overrides) {
     if (!native) {
       const fontSize = () => frame.locator('#fontExample .action').evaluate(node => parseFloat(getComputedStyle(node).fontSize));
       for (const name of ['Spells', 'Adventure']) {
-        await button(name).click({ delay: 750 });
-        await frame.getByRole('region', { name: 'SpellBox settings' }).waitFor();
+        const settings = frame.getByRole('region', { name: 'SpellBox settings' });
+        if (name === 'Spells') {
+          const held = await button(name).boundingBox();
+          assert(held, 'The Spells tile is displayed before holding');
+          await page.mouse.move(held.x + held.width / 2, held.y + held.height / 2);
+          await page.mouse.down();
+          await publish({ stealth: false, buttons: rogueButtons, availableUpdate: '1.2.25-beta.8' });
+          await settings.waitFor();
+          await page.mouse.up();
+          await publish({ stealth: false, buttons: rogueButtons });
+        } else {
+          await button(name).click({ delay: 750 });
+          await settings.waitFor();
+        }
         assert.equal(await button(name).isVisible(), false, 'Holding a tile opens settings without activating it');
         const scale = frame.getByRole('slider', { name: 'Text size', exact: false });
         assert.equal(await frame.getByRole('checkbox', { name: 'Show game icons' }).count(), 0);

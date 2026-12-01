@@ -173,6 +173,7 @@
   let launchUntil = 0, launchResultAt = 0, launchSnapshotAt = 0, launchMessage = '';
   let lastTap = -Infinity, editCategory = 'selected', nameMode = 0, pending = null, editStatus = '';
   let settingsDraft = null, settingsTab = 0, settingsStatus = '', helpOpen = false;
+  let holding = null, renderAfterHold = false;
   let savedSettings = null, settingsSavedAt = 0;
   const settingsTabs = [
     ['appearanceSettings', 'Appearance'], ['navigationSettings', 'Navigation'], ['launcherSettings', 'Launchers'],
@@ -235,15 +236,24 @@
 
   function bindHomeHold(button, click) {
     let timer = 0, startX = 0, startY = 0, consumed = false;
-    const stop = () => { clearTimeout(timer); timer = 0; };
+    const finish = (held) => {
+      clearTimeout(timer);
+      timer = 0;
+      if (holding !== button) return;
+      holding = null;
+      if (renderAfterHold && !held) setTimeout(render, 60);
+      renderAfterHold = false;
+    };
+    const stop = () => finish(false);
     const start = (point) => {
-      stop();
+      if (holding) return;
+      holding = button;
       consumed = false;
       startX = point.clientX;
       startY = point.clientY;
       timer = setTimeout(() => {
-        timer = 0;
-        if (!button.isConnected || button.disabled) return;
+        if (!button.isConnected || button.disabled || pending) { stop(); return; }
+        finish(true);
         consumed = true;
         openSettings();
       }, 650);
@@ -519,6 +529,8 @@
   }
 
   function render() {
+    // A fresh push must not replace the tile under a held finger.
+    if (holding) { renderAfterHold = true; return; }
     $('widgetSettings').hidden = !settingsDraft;
     $('body').hidden = !!settingsDraft;
     if (settingsDraft) {

@@ -4,6 +4,7 @@
 
 - Check for published SpellBox releases from Windows settings. Optional daily checks show an update notice on the panel.
 - Add `/pbversion` to show the installed WoW add-on version and where to find updates.
+- Let a home-tile hold finish when fresh data arrives, so opening widget settings is more reliable.
 
 ## 1.2.25-beta.6
 
