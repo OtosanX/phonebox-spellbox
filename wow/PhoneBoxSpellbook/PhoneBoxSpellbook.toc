@@ -2,7 +2,7 @@
 ## Title: PhoneBox Spellbook
 ## Notes: Exports WoW actions, form requirements, and texture IDs for SpellBox.
 ## SavedVariables: PhoneBoxSpellbookSlots, PhoneBoxSpellbookExport, PhoneBoxSpellbookBarKeys
-## Version: 1.2.25-beta.4
+## Version: 1.2.25-beta.5
 ## Author: OtosanX
 
 FormData.lua

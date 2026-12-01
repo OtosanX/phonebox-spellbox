@@ -22,9 +22,14 @@ internal sealed class GameIcons(PhoneBoxClient client)
             return;
         }
         var data = json.RootElement;
-        var names = data.GetProperty("buttons").EnumerateArray()
+        if (!data.TryGetProperty("buttons", out var buttons) || !data.TryGetProperty("folderIcons", out var folders))
+        {
+            lastRequested = null;
+            return;
+        }
+        var names = buttons.EnumerateArray()
             .Select(button => button.GetProperty("icon").GetString()).OfType<string>()
-            .Concat(data.GetProperty("folderIcons").EnumerateObject().Select(folder => folder.Value.GetString()).OfType<string>())
+            .Concat(folders.EnumerateObject().Select(folder => folder.Value.GetString()).OfType<string>())
             .Concat([Artwork.Folder, Artwork.Unknown])
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         var requested = string.Join(',', names);

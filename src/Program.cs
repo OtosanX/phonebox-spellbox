@@ -7,6 +7,15 @@ using PhoneBox.Wow;
 
 try
 {
+    if (args.Length == 0 && OperatingSystem.IsWindows())
+    {
+        var setup = Path.Combine(AppContext.BaseDirectory, "Install-SpellBox.ps1");
+        if (File.Exists(setup))
+        {
+            SetupWindow.Run(setup);
+            return 0;
+        }
+    }
     if (args.FirstOrDefault() != "run" && OperatingSystem.IsWindows()) ConsoleHost.Attach();
     if (!OperatingSystem.IsWindows() || args.Length == 0)
     {

@@ -121,6 +121,13 @@ async function publish(overrides) {
         await button('Next settings tab').click();
         await scale.waitFor();
         if (name === 'Adventure') {
+          const iconSize = frame.getByRole('slider', { name: 'Icon size', exact: false });
+          const sample = frame.locator('#sampleActionIcon');
+          await sample.waitFor();
+          await iconSize.fill('50');
+          const small = (await sample.boundingBox()).width;
+          await iconSize.fill('125');
+          assert((await sample.boundingBox()).width > small, 'The in-widget image preview grows with icon size');
           settingsSave = true;
           await button('Save').click();
           await frame.getByText('Saved on this PC.').waitFor();

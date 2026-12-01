@@ -1,4 +1,10 @@
-## SpellBox 1.2.25-beta.4
+## SpellBox 1.2.25-beta.5
+
+- Fix a connector crash when optional game icons are enabled while WoW is closed.
+- Add an in-widget icon-size slider alongside the live text preview.
+- Start Windows setup by double-clicking `SpellBox.exe`. Launcher setup opens only when selected.
+
+## Changes carried forward from beta 4
 
 - Hold a Spellbox home tile to open Settings. Preview text size, choose optional game icons and the navigation side, and show or hide launcher tiles. Settings save on the companion PC.
 - Windows setup offers optional launcher configuration in a browser or through a local `launchers.json` file. Retail, Classic, and WoW Forever presets have blank launch paths. Custom launchers can use local artwork.
@@ -6,7 +12,7 @@
 
 ### Downloads
 
-- **Windows companion** is the install and update package. Extract it and run **Install-SpellBox.cmd** while [official PhoneBox](https://github.com/ersinkoc/phonebox/releases) is open. Reserve a free 6 × 4 landscape area on an existing page or let setup create a dedicated page.
+- **Windows companion** is the install and update package. Extract it and double-click **SpellBox.exe** while [official PhoneBox](https://github.com/ersinkoc/phonebox/releases) is open. Reserve a free 6 × 4 landscape area on an existing page or let setup create a dedicated page.
 - **WoW Forever add-on** is the package for [PhoneBox Spellbook on CurseForge](https://www.curseforge.com/wow/addons/phonebox-spellbook). The add-on uses the existing export and binding format.
 - **Source archive** contains the connector, widget, installer, and WoW add-on. **SHA256SUMS.txt** covers all three ZIPs.
 

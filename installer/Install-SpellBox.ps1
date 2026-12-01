@@ -6,6 +6,7 @@ param(
     [switch] $RefreshWidget,
     [switch] $NoStartup,
     [switch] $StartAtSignIn,
+    [switch] $RunNow,
     [switch] $OfferLauncherSetup,
     [switch] $Uninstall
 )
@@ -140,7 +141,9 @@ if ($register) {
     Set-SpellBoxLink $settingsLink 'settings'
     if ($startup) { Set-SpellBoxLink $startupLink 'watch' } else { Set-SpellBoxLink $startupLink '' }
 }
-if ($startup -or $wasRunning) { Start-Process -FilePath $exe -ArgumentList "watch --port $Port" -WindowStyle Hidden }
+if ($startup -or $wasRunning -or $RunNow) {
+    Start-Process -FilePath $exe -ArgumentList "watch --port $Port" -WorkingDirectory $data -WindowStyle Hidden
+}
 Write-Host 'SpellBox is installed. Use Pages > Layout in PhoneBox to move and resize it.'
 if ($OfferLauncherSetup) {
     $choice = Read-Host 'Optional WoW launchers. Enter S to open Setup, E to edit the local file, or press Enter to skip'

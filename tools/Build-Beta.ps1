@@ -25,7 +25,7 @@ $sourceFiles = @(
     'docs/media/spellbox-icon.png', 'docs/media/landscape-home.png', 'docs/media/portrait-stealth.png', 'docs/media/landscape-pet-journal.png',
     'src/Artwork.cs', 'src/Cinzel-OFL.txt', 'src/Deck.cs', 'src/GameIcons.cs', 'src/GameInput.cs', 'src/GameLaunchers.cs',
     'src/LocalFiles.cs', 'src/MenuEditor.cs', 'src/MenuPackets.cs', $project, 'src/PhoneBoxClient.cs', 'src/Preferences.cs',
-    'src/Program.cs', 'src/SettingsPage.cs', 'src/WowSpellbook.cs', 'src/WowStealth.cs', 'src/launcher-art.css', 'src/spells-folder.jpg', 'src/widget.html',
+    'src/Program.cs', 'src/SettingsPage.cs', 'src/SetupWindow.cs', 'src/WowSpellbook.cs', 'src/WowStealth.cs', 'src/launcher-art.css', 'src/spells-folder.jpg', 'src/widget.html',
     'tests/SpellBox.Tests.csproj', 'tests/SpellBoxTests.cs', 'tests/Test-StockPhoneBox.ps1', 'tests/stock-panel.cjs',
     'installer/Install-SpellBox.cmd', 'installer/Install-SpellBox.ps1', 'installer/launchers.example.json', 'tools/Build-Beta.ps1',
     "$addon/Bindings.xml", "$addon/FormData.lua", "$addon/PhoneBoxSpellbook.lua", "$addon/$toc"

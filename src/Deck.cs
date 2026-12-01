@@ -10,7 +10,7 @@ internal sealed record DeckButton(string Id, string Name, string Category, int I
 internal sealed record Favorite(string Id, string? Label = null, string? Folder = null);
 internal sealed record DeckOptions(Favorite[]? Favorites = null, bool UseGameIcons = false, string? RailSide = null,
     DeckMenu[]? Menus = null, MenuPlacement[]? Placements = null, int NextMenuId = MenuEditor.FirstMenu, int TextScale = 100,
-    bool ShowLaunchers = true);
+    bool ShowLaunchers = true, int IconScale = 100);
 
 internal static class Deck
 {
@@ -85,11 +85,13 @@ internal static class Deck
 
     internal static DeckOptions ApplyWidgetSettings(DeckOptions options, byte[] request)
     {
-        if (request is not [7, SaveWidgetSettings, 0, 0, >= 80 and <= 150, <= 1, <= 3])
-            throw new ArgumentException("Invalid widget settings.");
+        var validDisplay = request is [7, SaveWidgetSettings, 0, 0, >= 80 and <= 150, <= 1, <= 3] or
+            [8, SaveWidgetSettings, 0, 0, >= 80 and <= 150, <= 1, <= 3, >= 50 and <= 150];
+        if (!validDisplay) throw new ArgumentException("Invalid widget settings.");
         return options with
         {
             TextScale = request[4],
+            IconScale = request.Length == 8 ? request[7] : options.IconScale,
             RailSide = request[5] == 1 ? "left" : "right",
             UseGameIcons = (request[6] & 1) != 0,
             ShowLaunchers = (request[6] & 2) != 0,
@@ -101,11 +103,12 @@ internal static class Deck
         bool gameRunning = false, bool hasLaunchers = false)
     {
         var textScale = Math.Clamp(options?.TextScale ?? 100, 80, 150);
+        var iconScale = Math.Clamp(options?.IconScale ?? 100, 50, 150);
         var gameIcons = options?.UseGameIcons == true;
         var railSide = options?.RailSide == "left" ? "left" : "right";
         var showLaunchers = options?.ShowLaunchers != false;
         if (launchers is { Length: > 0 } || book is null)
-            return JsonSerializer.Serialize(new { status, launchers, launchCooldownUntil, textScale, gameIcons,
+            return JsonSerializer.Serialize(new { status, launchers, launchCooldownUntil, textScale, iconScale, gameIcons,
                 railSide, showLaunchers, inputEnabled, gameRunning, hasLaunchers }, Json);
         var actions = Actions(book);
         var entries = actions.Select(a => new
@@ -124,7 +127,7 @@ internal static class Deck
                 focused ? null : "Bring WoW Forever to the front to send game keys.",
             book.Character, book.ClassName, book.ClassId, book.Level, book.Forms, stealth, activeForm, book.BarCount, book.ActiveBar,
             gameIcons,
-            textScale,
+            textScale, iconScale,
             inputEnabled,
             folderIcons = gameIcons ? Artwork.Folders : null,
             genericFolderIcon = gameIcons ? Artwork.Folder : null,

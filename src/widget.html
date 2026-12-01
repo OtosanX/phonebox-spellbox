@@ -67,7 +67,7 @@
   .settings-page label { display: block; padding: 8px 0; }
   .settings-page input[type="range"], .settings-page select { width: 100%; }
   #fontExample { border: 1px solid #4b3d60; border-radius: 8px; padding: 8px; }
-  #fontExample .action { width: min(100%, 12em); min-height: 64px; margin: 6px auto; }
+  #fontExample .action { width: min(100%, 12em); height: 124px; margin: 6px auto; background: #241d34; border: 1px solid #554468; border-radius: 10px; }
   #fontExample p { margin: 0; color: #c4b6cf; font-size: calc(14px * var(--text-scale)); }
   #widgetSettings footer { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   #launcherHelp { margin: 0; overflow: auto; touch-action: pan-y; }
@@ -110,11 +110,13 @@
     <div class="settings-page" id="appearanceSettings">
       <label for="fontScale">Text size <output id="fontValue" for="fontScale"></output></label>
       <input type="range" id="fontScale" min="80" max="150" step="1">
+      <label for="iconScale">Icon size <output id="iconValue" for="iconScale"></output></label>
+      <input type="range" id="iconScale" min="50" max="150" step="5">
       <label><input type="checkbox" id="useGameIcons"> Show game icons</label>
       <small>Optional game icons belong to Blizzard Entertainment or their respective rights holders. Use images you’re allowed to use.</small>
       <div id="fontExample">
         <header><strong>Action Bar</strong></header>
-        <div class="action"><span>Example action</span></div>
+        <div class="action"><img id="sampleActionIcon" alt=""><span>Example action</span></div>
         <p>Bring WoW to the front to send game keys.</p>
       </div>
     </div>
@@ -199,6 +201,7 @@
     if (pending) return;
     settingsDraft = { ...(savedSettings || {
       textScale: Number(book.textScale) || 100,
+      iconScale: Number(book.iconScale) || 100,
       railSide: book.railSide === 'left' ? 'left' : 'right',
       gameIcons: book.gameIcons === true,
       showLaunchers: book.showLaunchers !== false,
@@ -210,17 +213,23 @@
   }
 
   function renderSettings() {
-    const { textScale, gameIcons, railSide, showLaunchers } = settingsDraft;
+    const { textScale, iconScale, gameIcons, railSide, showLaunchers } = settingsDraft;
     $('settingsTabName').textContent = settingsTabs[settingsTab][1];
     settingsTabs.forEach(([id], tab) => { $(id).hidden = tab !== settingsTab; });
     $('fontScale').value = textScale;
     $('fontValue').textContent = `${textScale}%`;
+    $('iconScale').value = iconScale;
+    $('iconValue').textContent = `${iconScale}%`;
+    const sample = $('sampleActionIcon');
+    sample.hidden = !gameIcons;
+    const sampleTile = sample.parentElement;
+    sampleTile.style.setProperty('--art', `${artSize(sampleTile.clientWidth || 160, sampleTile.clientHeight || 124, textScale / 100, iconScale / 100)}px`);
     $('deck').style.setProperty('--text-scale', textScale / 100);
     $('useGameIcons').checked = gameIcons;
     $('navigationSide').value = railSide;
     $('showLaunchers').checked = showLaunchers;
     const saving = pending?.operation === saveSettingsOperation;
-    for (const id of ['fontScale', 'useGameIcons', 'navigationSide', 'showLaunchers', 'closeWidgetSettings'])
+    for (const id of ['fontScale', 'iconScale', 'useGameIcons', 'navigationSide', 'showLaunchers', 'closeWidgetSettings'])
       $(id).disabled = saving;
     $('saveWidgetSettings').disabled = saving || !expires() || !window.phonebox;
     $('widgetSettingsStatus').textContent = settingsStatus ||
@@ -440,6 +449,12 @@
     return { columns, rows, launching };
   }
 
+  function artSize(width, height, fontScale, iconScale) {
+    const font = Math.max(15, Math.min(23, Math.min(window.innerWidth, window.innerHeight) * .032)) * fontScale;
+    const room = height - 16 - Math.ceil(font * 1.12 * 2);
+    return Math.max(16, Math.floor(Math.min(112, width * .76, room, Math.min(72, width * .55) * iconScale)));
+  }
+
   function fillRows(cards, layout) {
     const rows = $('rows');
     rows.textContent = '';
@@ -462,9 +477,8 @@
       rows.classList.add('portrait-actions');
       rows.style.setProperty('--portrait-row', `${rowHeight}px`);
     }
-    const fontPixels = Math.max(15, Math.min(23, Math.min(window.innerWidth, window.innerHeight) * .032)) * scale;
-    const labelHeight = Math.ceil(fontPixels * 1.12 * 2);
-    const artworkSize = Math.max(20, Math.floor(Math.min(86, tileWidth * .69, rowHeight - 16 - labelHeight)));
+    const imageScale = (savedSettings?.iconScale ?? book.iconScale ?? 100) / 100;
+    const artworkSize = artSize(tileWidth, rowHeight, scale, imageScale);
     rows.style.setProperty('--art', `${artworkSize}px`);
     rows.style.setProperty('--launch-icon-size', `${Math.min(110, Math.max(24, Math.floor(Math.min(tileWidth * .42, rowHeight * .46))))}px`);
     for (let i = 0, start = 0; i < count; i++) {
@@ -668,7 +682,7 @@
     current = value?.[key] || null;
     const next = expires() ? current.data || {} : { status: offline };
     if (savedSettings && (current?.at > settingsSavedAt ||
-        ['textScale', 'railSide', 'gameIcons', 'showLaunchers'].every(key => savedSettings[key] === next[key])))
+        ['textScale', 'iconScale', 'railSide', 'gameIcons', 'showLaunchers'].every(key => savedSettings[key] === next[key])))
       savedSettings = null;
     const launchResult = value?.['phonebox-wow-launch'];
     const launchChanged = !!launchResult?.at && launchResult.at !== launchResultAt;
@@ -726,12 +740,18 @@
     settingsDraft.textScale = Number($('fontScale').value);
     renderSettings();
   };
-  $('useGameIcons').onchange = () => { settingsDraft.gameIcons = $('useGameIcons').checked; };
+  $('iconScale').oninput = () => {
+    settingsDraft.iconScale = Number($('iconScale').value);
+    renderSettings();
+  };
+  $('sampleActionIcon').src = `data:image/jpeg;base64,${spellsArt}`;
+  $('useGameIcons').onchange = () => { settingsDraft.gameIcons = $('useGameIcons').checked; renderSettings(); };
   $('navigationSide').onchange = () => { settingsDraft.railSide = $('navigationSide').value; };
   $('showLaunchers').onchange = () => { settingsDraft.showLaunchers = $('showLaunchers').checked; };
   $('saveWidgetSettings').onclick = () => {
-    const { textScale, railSide, gameIcons, showLaunchers } = settingsDraft;
-    request(saveSettingsOperation, 0, [textScale, railSide === 'left' ? 1 : 0, Number(gameIcons) | (showLaunchers ? 2 : 0)]);
+    const { textScale, iconScale, railSide, gameIcons, showLaunchers } = settingsDraft;
+    request(saveSettingsOperation, 0, [textScale, railSide === 'left' ? 1 : 0,
+      Number(gameIcons) | (showLaunchers ? 2 : 0), iconScale]);
   };
   $('closeWidgetSettings').onclick = () => { settingsDraft = null; render(); };
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.25-beta.5
+
+- Fix launch tiles disappearing when game icons are enabled and WoW is closed.
+- Add live icon sizing in the widget's appearance settings.
+- Add a Windows setup window with optional launcher configuration.
+
 ## 1.2.25-beta.4
 
 - Hold a Spellbox home tile to open Settings. Preview text sizing and save appearance, navigation side, and launcher visibility on the Windows companion.

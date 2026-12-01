@@ -132,8 +132,23 @@ public sealed class SpellBoxTests
         Assert.True(changed.UseGameIcons);
         Assert.False(changed.ShowLaunchers);
         Assert.Same(original.Menus, changed.Menus);
+        var resized = Deck.ApplyWidgetSettings(changed, [8, Deck.SaveWidgetSettings, 0, 0, 140, 0, 3, 125]);
+        Assert.Equal(125, resized.IconScale);
+        Assert.Equal(125, Deck.ApplyWidgetSettings(resized, [7, Deck.SaveWidgetSettings, 0, 0, 140, 0, 3]).IconScale);
+        Assert.Throws<ArgumentException>(() => Deck.ApplyWidgetSettings(resized, [8, Deck.SaveWidgetSettings, 0, 0, 140, 0, 3, 151]));
         Assert.Throws<ArgumentException>(() => Deck.ApplyWidgetSettings(original, [7, Deck.SaveWidgetSettings, 0, 0, 151, 1, 1]));
         Assert.Throws<ArgumentException>(() => Deck.ApplyWidgetSettings(original, [7, Deck.SaveWidgetSettings, 0, 1, 100, 1, 1]));
+    }
+
+    [Fact]
+    public void EnablingIconsDoesNotRequireAnInGameExport()
+    {
+        using var client = new PhoneBoxClient(18765);
+        var artwork = new GameIcons(client);
+        var appearance = new DeckOptions(UseGameIcons: true);
+        artwork.Refresh(Deck.Snapshot(null, "WoW is closed", false, null, appearance), CancellationToken.None);
+        artwork.Refresh(Deck.Snapshot(null, null, false, null, appearance, launchers: [new LaunchTile("WoW", 1970)]),
+            CancellationToken.None);
     }
 
     [Fact]
