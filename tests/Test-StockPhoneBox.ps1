@@ -59,6 +59,18 @@ try {
     catch { Start-Sleep -Milliseconds 300 }
   }
   if (!$ready -or $running.HasExited) { throw 'The isolated official agent did not start.' }
+  $initialUpdate = Invoke-RestMethod "$base/api/update"
+  $initialUpdatePrefs = (Invoke-RestMethod "$base/api/settings").updates | ConvertTo-Json -Compress
+  $initialAgentHash = (Get-FileHash -LiteralPath $agentPath).Hash
+  function Assert-PhoneBoxUpdaterUnchanged {
+    $update = Invoke-RestMethod "$base/api/update"
+    $prefs = (Invoke-RestMethod "$base/api/settings").updates | ConvertTo-Json -Compress
+    if ($update.installed -ne $initialUpdate.installed -or $update.auto -ne $initialUpdate.auto -or
+        $update.status.agentVersion -ne $initialUpdate.status.agentVersion -or $prefs -ne $initialUpdatePrefs -or
+        (Get-FileHash -LiteralPath $agentPath).Hash -ne $initialAgentHash) {
+      throw 'A SpellBox operation changed the PhoneBox updater state, settings, or executable.'
+    }
+  }
   function Invoke-SpellBox([string] $action) {
     $result = Start-Process -FilePath $companionPath -ArgumentList @($action, '--port', "$Port") -WindowStyle Hidden -Wait -PassThru
     if ($result.ExitCode -ne 0) { throw "SpellBox $action exited $($result.ExitCode)" }
@@ -68,6 +80,7 @@ try {
     $package = (Resolve-Path -LiteralPath $Installer).Path
     $installedFolder = Join-Path $work 'installed'
     & $package -Port $Port -Page fixture -NoStartup -InstallDirectory $installedFolder
+    Assert-PhoneBoxUpdaterUnchanged
     $shared = Invoke-RestMethod "$base/api/settings"
     $sharedTile = ($shared.pages | Where-Object id -eq 'fixture').widgets | Where-Object id -eq 'phonebox-wow-deck'
     if ($sharedTile.x -ne 4 -or $sharedTile.w -ne 6 -or $sharedTile.h -ne 4) { throw 'Installer did not reserve the free grid area.' }
@@ -80,12 +93,14 @@ try {
     $placed.w = 7
     Invoke-RestMethod -Method Put "$base/api/settings" -Headers @{ 'X-Config-Version' = [string]$edited.Headers['X-Config-Version'][0] } -ContentType 'application/json' -Body ($working | ConvertTo-Json -Depth 40) | Out-Null
     & $package -Port $Port -NoStartup -InstallDirectory $installedFolder
+    Assert-PhoneBoxUpdaterUnchanged
     $check = Invoke-RestMethod "$base/api/settings"
     $retained = ($check.pages | Where-Object id -eq 'fixture').widgets | Where-Object id -eq 'phonebox-wow-deck'
     if ($retained.w -ne 7 -or !$retained.options.html.EndsWith('<!-- fixture edit -->') -or !(Test-Path -LiteralPath $userData)) {
       throw 'Installer failed to preserve layout, user HTML or local launchers.'
     }
     & $package -Port $Port -Uninstall -NoStartup -InstallDirectory $installedFolder
+    Assert-PhoneBoxUpdaterUnchanged
     if (!(Test-Path -LiteralPath $userData) -or ((Invoke-RestMethod "$base/api/settings").pages.widgets.id -contains 'phonebox-wow-deck')) {
       throw 'Uninstall did not preserve user data or remove the widget.'
     }
@@ -157,12 +172,14 @@ try {
   $blocked = Start-Process -FilePath $companionPath -ArgumentList @('run', '-1', '--port', "$Port") -WindowStyle Hidden -Wait -PassThru
   if ($blocked.ExitCode -ne 1) { throw 'The companion accepted a request with input disabled.' }
   Invoke-SpellBox uninstall
+  Assert-PhoneBoxUpdaterUnchanged
   $uninstalled = Invoke-RestMethod "$base/api/settings"
   if ($uninstalled.pages.widgets.id -contains 'phonebox-wow-deck' -or $uninstalled.shortcuts.id -contains 'phonebox-wow-action' -or
       $uninstalled.pages.id -notcontains 'fixture') {
     throw 'Uninstall changed unrelated settings or left an owned entry.'
   }
   Write-Output 'PASS: official agent, versioned install, reinstall and uninstall.'
+  Write-Output 'PASS: SpellBox preserved the official updater settings, eligibility and agent executable.'
   if ($browserResult -ne 0) { throw 'The browser smoke test failed.' }
 } finally {
   if (!$running.HasExited) { Stop-Process -InputObject $running }

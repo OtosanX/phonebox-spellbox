@@ -25,6 +25,14 @@ Set **Text size** between **80% and 150%**, or select **Reset text size** for th
 
 ## Updates, repair and backups
 
+### Update official PhoneBox
+
+On Windows, use the official PhoneBox setup executable so PhoneBox runs from its managed install folder and can update from its own settings. Update PhoneBox through its built-in updater. The SpellBox installer uses its own installation folder and registers its widget and shortcut through the official settings API. PhoneBox controls its update settings, release downloads, and application files. [Official PhoneBox releases](https://github.com/ersinkoc/phonebox/releases)
+
+If a PhoneBox test or portable build offers an update but stays on the same version, check whether it is running from the managed install folder. In the PhoneBox browser, `/api/update` reports this as `"installed": true` or `false`. For a build outside that folder, use the official Windows setup executable. If switching from a test setup, back up its PhoneBox layout and settings first, then install the standalone SpellBox widget into the official profile.
+
+### Update SpellBox
+
 Re-run the setup from the new Windows ZIP. The agent's versioned settings API protects unrelated changes from stale writes. The installer backs up SpellBox entries and local preferences before setup changes into `%LOCALAPPDATA%\SpellBox\backups`. Keep these backups private. The connector and in-game add-on use separate installations and preserve existing SavedVariables, including action reservations and bar bindings.
 
 Setup refreshes shipped HTML when it still matches the package that installed it. A modified tile or one from an older package has its HTML kept. To replace that HTML intentionally, back up the version you want to keep and run `.\Install-SpellBox.cmd -RefreshWidget`. This retains placement and other widget options. If migrating from a test build that used an experimental catalog widget, export its layout first and install the supported tile on the official PhoneBox profile. Earlier standalone portable installations can transfer their local launcher and deck files when the existing owned shortcut points to the portable connector. A legacy Deck backup can supply linked actions using `SpellBox.exe import-deck <backup>`.

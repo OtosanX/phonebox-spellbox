@@ -22,7 +22,7 @@ The **Windows connector** reads the local WoW export and sends widget updates to
 
 - Select **Adventure** or another folder and **Edit page** to choose actions or add submenus. Action Bar arrows skip empty bars and wrap in either direction. The Pet Journal arrows browse companion pets. Hunter pet abilities have their own menu on Hunter characters.
 - Optional launchers use paths you enter in **SpellBox Settings**. Launcher buttons share a 10-second cooldown. The presets supply labels and original artwork. Game export support is verified separately from launcher presets.
-- Re-run the Windows installer to update the connector. SpellBox retains placement, resized tiles, edited HTML, local launchers and saved action menus. Update PhoneBox and the CurseForge add-on independently. See [installation, repair and removal](docs/Install.md).
+- Use official PhoneBox’s built-in updater to update PhoneBox. Re-run the SpellBox Windows installer to update the connector while retaining widget placement, edited HTML, local launchers and saved action menus. Update the in-game add-on through CurseForge. See [update instructions](docs/Install.md#updates-repair-and-backups).
 - If actions are absent, check the required WoW version, bring the game to the foreground, and run `/reload` outside combat. See [troubleshooting and compatibility](docs/Install.md#troubleshooting).
 
 ## Privacy and credits
