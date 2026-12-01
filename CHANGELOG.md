@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.25-beta.3
+
+- Add original full-square artwork for the Spells folder.
+- Start portrait action grids below the header, with wider tiles, larger icons and more room for wrapped labels.
+- Publish the standalone Windows installer and updater for official PhoneBox 0.10.4 alongside the matching PhoneBox Spellbook package.
+
 ## 1.2.25-beta.2
 
 - Add a Widget appearance section in SpellBox Settings with optional game images, an artwork credit, and a text size slider from 80% to 150%.

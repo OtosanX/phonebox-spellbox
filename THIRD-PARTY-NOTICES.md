@@ -1,7 +1,7 @@
 # Third-party notices
 
 - [PhoneBox](https://github.com/ersinkoc/phonebox) by Ersin Koç is MIT licensed. The license retains upstream attribution. Install PhoneBox separately from the official release.
-- Cinzel, used in launcher labels, is distributed under the [SIL Open Font License 1.1](src/Cinzel-OFL.txt). The Windows package includes that license next to the installer. Launcher backgrounds and the SpellBox project icon use original artwork.
+- Cinzel, used in launcher labels, is distributed under the [SIL Open Font License 1.1](src/Cinzel-OFL.txt). The Windows package includes that license next to the installer. Launcher backgrounds, the SpellBox project icon and the Spells folder icon use original SpellBox artwork.
 - The self-contained Windows build includes the [.NET runtime and its third-party notices](https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT). Windows desktop components retain their [third-party notices](https://github.com/dotnet/winforms/blob/main/THIRD-PARTY-NOTICES.TXT).
 
 ## World of Warcraft artwork

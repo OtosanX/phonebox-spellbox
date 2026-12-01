@@ -63,6 +63,12 @@ async function publish(overrides) {
       }
     };
     await frame.getByText('Fixture · Rogue · Lv. 27').waitFor();
+    if (!native) {
+      const spellbookArt = button('Spells').locator('img');
+      await spellbookArt.waitFor();
+      const size = await spellbookArt.evaluate(img => [img.naturalWidth, img.naturalHeight]);
+      assert.deepEqual(size, [112, 112], 'The Spells folder uses the included square artwork');
+    }
     assert.equal(await button('Edit page').isVisible(), false);
     assert.equal(await button('WoW icons').count(), 0);
     assert.equal(await frame.locator('#queuePanel').isVisible(), false);

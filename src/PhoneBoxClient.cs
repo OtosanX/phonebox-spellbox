@@ -41,6 +41,10 @@ internal sealed class PhoneBoxClient(int port) : IDisposable
         using var art = typeof(PhoneBoxClient).Assembly.GetManifestResourceStream("LauncherArt.css")!;
         using var artReader = new StreamReader(art);
         html = html.Replace("/* SPELLBOX_LAUNCHER_ART */", await artReader.ReadToEndAsync(), StringComparison.Ordinal);
+        using var spells = typeof(PhoneBoxClient).Assembly.GetManifestResourceStream("SpellsFolder.jpg")!;
+        using var image = new MemoryStream();
+        await spells.CopyToAsync(image);
+        html = html.Replace("__SPELLBOX_SPELLS_JPEG__", Convert.ToBase64String(image.ToArray()), StringComparison.Ordinal);
         var defaults = native && File.Exists(Preferences.FilePath)
             ? System.Text.Json.JsonSerializer.Deserialize<DeckOptions>(await File.ReadAllTextAsync(Preferences.FilePath), Deck.Json)
             : null;

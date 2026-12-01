@@ -21,11 +21,11 @@ $sourceFiles = @(
     '.gitignore', '.gitattributes', '.github/workflows/beta.yml', '.github/workflows/curseforge-staging.yml',
     '.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/feature.yml',
     'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'LICENSE', 'PRIVACY.md', 'SECURITY.md', 'THIRD-PARTY-NOTICES.md', 'deck.example.json',
-    'docs/Install.md', 'docs/Release-Notes.md', 'docs/CurseForge.md', 'docs/Upstream-Listing.md', 'docs/Verification.md',
+    'docs/Install.md', 'docs/Release-Notes.md', 'docs/CurseForge.md', 'docs/CurseForge-Description.md', 'docs/Upstream-Listing.md', 'docs/Verification.md',
     'docs/media/spellbox-icon.png', 'docs/media/landscape-home.png', 'docs/media/portrait-stealth.png', 'docs/media/landscape-pet-journal.png',
     'src/Artwork.cs', 'src/Cinzel-OFL.txt', 'src/Deck.cs', 'src/GameIcons.cs', 'src/GameInput.cs', 'src/GameLaunchers.cs',
     'src/LocalFiles.cs', 'src/MenuEditor.cs', 'src/MenuPackets.cs', $project, 'src/PhoneBoxClient.cs', 'src/Preferences.cs',
-    'src/Program.cs', 'src/SettingsPage.cs', 'src/WowSpellbook.cs', 'src/WowStealth.cs', 'src/launcher-art.css', 'src/widget.html',
+    'src/Program.cs', 'src/SettingsPage.cs', 'src/WowSpellbook.cs', 'src/WowStealth.cs', 'src/launcher-art.css', 'src/spells-folder.jpg', 'src/widget.html',
     'tests/SpellBox.Tests.csproj', 'tests/SpellBoxTests.cs', 'tests/Test-StockPhoneBox.ps1', 'tests/stock-panel.cjs',
     'installer/Install-SpellBox.cmd', 'installer/Install-SpellBox.ps1', 'tools/Build-Beta.ps1',
     "$addon/Bindings.xml", "$addon/FormData.lua", "$addon/PhoneBoxSpellbook.lua", "$addon/$toc"
@@ -39,7 +39,7 @@ function Copy-Files([string] $from, [string] $to, [string[]] $files) {
     }
 }
 function Assert-Text([string] $file) {
-    if ([IO.Path]::GetExtension($file) -eq '.png') { return }
+    if ([IO.Path]::GetExtension($file) -in '.png','.jpg') { return }
     $sensitive = @(
         '(?i)[A-Z]:[/\\]Users[/\\][^\s''"<>]+[/\\]', '/(?:Users|home)/[A-Za-z0-9_.-]+/',
         '(?i)\b(?:ghp_|gho_|github_pat_|sk_live_|sk-proj-|akia)[A-Za-z0-9_-]{16,}\b',

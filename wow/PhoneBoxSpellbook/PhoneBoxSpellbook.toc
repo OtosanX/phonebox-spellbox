@@ -1,8 +1,8 @@
 ## Interface: 16001
-## Title: SpellBox (A PhoneBox Add-on)
+## Title: PhoneBox Spellbook
 ## Notes: Exports WoW actions, form requirements, and texture IDs for SpellBox.
 ## SavedVariables: PhoneBoxSpellbookSlots, PhoneBoxSpellbookExport, PhoneBoxSpellbookBarKeys
-## Version: 1.2.25-beta.1
+## Version: 1.2.25-beta.3
 ## Author: OtosanX
 
 FormData.lua

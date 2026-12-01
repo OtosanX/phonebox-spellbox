@@ -31,7 +31,9 @@ The **Windows connector** reads the local WoW export and sends widget updates to
 
 SpellBox sends WoW character and action data to PhoneBox for display on paired panels. Launcher file paths stay in the Windows settings. See [Privacy](PRIVACY.md), [Security](SECURITY.md) and [third-party notices](THIRD-PARTY-NOTICES.md).
 
-SpellBox is independently maintained by **OtosanX**. [Ersin Koç’s original PhoneBox project](https://github.com/ersinkoc/phonebox) supplies the Windows agent, panel and integration API. The [PhoneBox Deck fork and original Spellbook source](https://github.com/OtosanX/phonebox) continue to serve the customized PhoneBox distribution. This repository supplies the standalone integration for official PhoneBox.
+SpellBox is independently maintained by **OtosanX**, with development assistance from **ChatGPT Codex**. **Ersin KOÇ** created PhoneBox, which supplies the Windows agent, panel and integration API. [Original PhoneBox on GitHub](https://github.com/ersinkoc/phonebox) · [Official PhoneBox downloads](https://github.com/ersinkoc/phonebox/releases)
+
+This is the source for the standalone companion and its in-game add-on. You can get the WoW package from the [PhoneBox Spellbook project on CurseForge](https://www.curseforge.com/wow/addons/phonebox-spellbook) or from the [standalone SpellBox releases](https://github.com/OtosanX/phonebox-spellbox/releases). Re-run the Windows installer from a newer ZIP to update the connector and its default widget.
 
 World of Warcraft and Warcraft are trademarks or registered trademarks of Blizzard Entertainment, Inc. Game assets belong to their respective rights holders. SpellBox is an independent community project without Blizzard affiliation, sponsorship or endorsement.
 
