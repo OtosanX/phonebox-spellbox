@@ -17,6 +17,12 @@ With the Windows agent running, open its local editor at `http://127.0.0.1:8765`
 - A new tile on a page that already uses manual upright placement may need to be placed manually using the editor's portrait view. After the update, check both orientations in the editor. Existing placements stay intact.
 - A reinstall retains the location of an existing SpellBox widget. To change its page, first back up any edited HTML and remove the owned widget using uninstall, then install on the destination page.
 
+## Widget appearance
+
+Open **SpellBox Settings → Widget appearance**. Turn on **Show game icon images** to display authorized local images or leave it off to use text and symbols. Place PNG or JPEG images in `%LOCALAPPDATA%\SpellBox\data\icons` keyed by the WoW texture ID, for example `texture-132320.png`. SpellBox fits the images into matching square frames. Game artwork and icons belong to Blizzard Entertainment or their respective rights holders.
+
+Set **Text size** between **80% and 150%**, or select **Reset text size** for the default. To override either setting just for a tile, edit that tile in PhoneBox's **Custom HTML** inspector. On the element with `id="deck"`, use `data-text-scale="125"` to set that tile's scale or `data-game-icons="off"` to hide images there.
+
 ## Updates, repair and backups
 
 Re-run the setup from the new Windows ZIP. The agent's versioned settings API protects unrelated changes from stale writes. The installer backs up SpellBox entries and local preferences before setup changes into `%LOCALAPPDATA%\SpellBox\backups`. Keep these backups private. The connector and in-game add-on use separate installations and preserve existing SavedVariables, including action reservations and bar bindings.

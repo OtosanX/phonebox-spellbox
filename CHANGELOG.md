@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.25-beta.2
+
+- Add a Widget appearance section in SpellBox Settings with optional game images, an artwork credit, and a text size slider from 80% to 150%.
+- Fit image icons into uniformly sized squares. Keep action tiles compact in portrait when a page has only a few actions.
+- Refresh the release screenshots with synthetic artwork and compact portrait actions. The WoW package keeps the same export format.
+
 ## 1.2.25-beta.1
 
 - Install SpellBox as an editable Custom HTML widget on official PhoneBox 0.10.4. Choose a dedicated page or a free region on an existing page.

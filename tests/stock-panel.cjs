@@ -8,9 +8,11 @@ assert(Number.isInteger(port) && port !== 8765 && port > 1024 && port <= 65535, 
 const origin = `http://127.0.0.1:${port}`;
 const native = process.argv[3] === 'native';
 const action = (id, name, category, tap, extra = {}) => ({ id, name, category, tap, favoriteTap: tap + 300, ...extra });
-const ambush = action('ROGUE:Ambush', 'Ambush', 'form', 1002, { forms: [30] });
-const leave = action('EXIT:ROGUE:30', 'Leave Stealth', 'form', 1003, { forms: [30], formExit: true, favoriteTap: 0 });
-const pets = Array.from({ length: 10 }, (_, i) => action(`COMPANION:${i}`, `Pet ${i + 1}`, 'pet', 1100 + i));
+const ambush = action('ROGUE:Ambush', 'Ambush', 'form', 1002, { forms: [30], icon: 'fixture_ambush' });
+const leave = action('EXIT:ROGUE:30', 'Leave Stealth', 'form', 1003,
+  { forms: [30], formExit: true, favoriteTap: 0, icon: 'fixture_leave' });
+const pets = Array.from({ length: 10 }, (_, i) =>
+  action(`COMPANION:${i}`, `Pet ${i + 1}`, 'pet', 1100 + i, { icon: i % 2 ? 'fixture_pet_gold' : 'fixture_pet_green' }));
 const fixture = {
   character: 'Fixture', className: 'Rogue', classId: 'ROGUE', level: 27, forms: { 30: 'Stealth Spells' }, gameIcons: true,
   pages: { journey: 1, spell: 2, pet: 12, profession: 14, form: 15 },
@@ -71,8 +73,29 @@ async function publish(overrides) {
       });
       assert(response.ok);
     };
-    const png = await page.evaluate(() => document.createElement('canvas').toDataURL('image/png').split(',')[1]);
-    await sendArt({ fixture_adventure_png: png });
+    const sampleArt = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 56;
+      const ctx = canvas.getContext('2d');
+      const icon = (color, symbol) => {
+        ctx.fillStyle = '#172237';
+        ctx.fillRect(0, 0, 56, 56);
+        ctx.fillStyle = color;
+        ctx.font = '36px serif';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        ctx.fillText(symbol, 28, 28);
+        return canvas.toDataURL('image/png').split(',')[1];
+      };
+      return {
+        fixture_adventure_png: icon('#7fdfd0', '✦'),
+        fixture_ambush: icon('#eae0ff', '◆'),
+        fixture_leave: icon('#ffce92', '☼'),
+        fixture_pet_gold: icon('#ffd092', '●'),
+        fixture_pet_green: icon('#98e3b4', '✿'),
+      };
+    });
+    await sendArt(sampleArt);
     const adventureIcon = button('Adventure').locator('img');
     await adventureIcon.waitFor({ state: 'visible' });
     assert((await adventureIcon.getAttribute('src')).startsWith('data:image/png;base64,'));
@@ -139,6 +162,29 @@ async function publish(overrides) {
     await publish({ stealth: true });
     await button('Leave Stealth').waitFor();
     await button('Ambush').waitFor();
+    const portraitButton = await button('Ambush').boundingBox();
+    assert(portraitButton && portraitButton.height <= portraitButton.width * 1.1 && portraitButton.height <= 150,
+      'A pair of portrait actions never stretches into tall buttons');
+    if (!native) {
+      await sendArt(sampleArt);
+      await button('Ambush').locator('img').waitFor();
+      await button('Leave Stealth').locator('img').waitFor();
+      const [one, two] = await Promise.all([
+        button('Ambush').locator('img').boundingBox(), button('Leave Stealth').locator('img').boundingBox(),
+      ]);
+      assert(one && two && one.width === one.height && one.width === two.width && two.width === two.height,
+        'Photo icons share a square size');
+      const font = () => button('Ambush').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+      const normalSize = await font();
+      await publish({ stealth: true, textScale: 130 });
+      await frame.locator('#deck[style*="1.3"]').waitFor();
+      assert((await font()) >= normalSize * 1.29);
+      await publish({ stealth: true, textScale: 100, gameIcons: false });
+      await button('Ambush').locator('img').waitFor({ state: 'detached' });
+      await publish({ stealth: true, textScale: 100 });
+      await sendArt(sampleArt);
+      await button('Ambush').locator('img').waitFor();
+    }
     await capture('portrait-stealth.png');
     assert.equal(await button('Leave Stealth').isVisible(), true);
     await publish({ stealth: false });

@@ -15,6 +15,8 @@ Automated tests exercise export compatibility, Action Bar slot identity, class a
 
 The extracted Windows beta installer passed clean installation on a shared page, reinstall, preservation of an edited tile and saved launcher file, and removal while retaining local user data. The official settings editor resized the Custom HTML tile and opened the upright inspector. The release build ran 35 connector tests.
 
+The beta 2 browser tests verified that a sparse portrait page uses nearly square tiles, image frames are equal squares, the font slider changes label size, and the icon option hides images. The appearance editor test used a simulated settings response. A read-only live check with the prior beta also received a real WoW export through the compatible protocol with game input off.
+
 Live gameplay with the final package, a physical panel over USB and paired Wi-Fi, and upgrades across two shipped PhoneBox or WoW builds still need testing. The checked-in screenshots show the browser fixture. The harness does not run the distributed PhoneBox executable against a live Windows profile, since that build uses shared push and log paths even with a separate configuration file.
 
 ## Publication audit

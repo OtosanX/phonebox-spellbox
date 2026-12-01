@@ -9,7 +9,7 @@ internal sealed record DeckButton(string Id, string Name, string Category, int I
     long Tap, long FavoriteTap, string Shortcut, int BarPage = 0, bool RequiresForm = false);
 internal sealed record Favorite(string Id, string? Label = null, string? Folder = null);
 internal sealed record DeckOptions(Favorite[]? Favorites = null, bool UseGameIcons = false, string? RailSide = null,
-    DeckMenu[]? Menus = null, MenuPlacement[]? Placements = null, int NextMenuId = MenuEditor.FirstMenu);
+    DeckMenu[]? Menus = null, MenuPlacement[]? Placements = null, int NextMenuId = MenuEditor.FirstMenu, int TextScale = 100);
 
 internal static class Deck
 {
@@ -84,8 +84,9 @@ internal static class Deck
     internal static string Snapshot(WowSpellList? book, string? status, bool focused, bool? stealth, DeckOptions? options,
         bool inputEnabled = true, LaunchTile[]? launchers = null, long launchCooldownUntil = 0, int? activeForm = null)
     {
-        if (launchers is { Length: > 0 }) return JsonSerializer.Serialize(new { launchers, launchCooldownUntil }, Json);
-        if (book is null) return JsonSerializer.Serialize(new { status }, Json);
+        var textScale = Math.Clamp(options?.TextScale ?? 100, 80, 150);
+        if (launchers is { Length: > 0 }) return JsonSerializer.Serialize(new { launchers, launchCooldownUntil, textScale }, Json);
+        if (book is null) return JsonSerializer.Serialize(new { status, textScale }, Json);
         var actions = Actions(book);
         var gameIcons = options?.UseGameIcons == true;
         var entries = actions.Select(a => new
@@ -104,6 +105,7 @@ internal static class Deck
                 focused ? null : "Bring WoW Forever to the front to send game keys.",
             book.Character, book.ClassName, book.ClassId, book.Level, book.Forms, stealth, activeForm, book.BarCount, book.ActiveBar,
             gameIcons,
+            textScale,
             inputEnabled,
             folderIcons = gameIcons ? Artwork.Folders : null,
             genericFolderIcon = gameIcons ? Artwork.Folder : null,

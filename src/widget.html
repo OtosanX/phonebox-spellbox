@@ -2,25 +2,26 @@
   /* SPELLBOX_LAUNCHER_ART */
   * { box-sizing: border-box; }
   body { background: #12131c; color: #f3edf8; font: 14px system-ui, sans-serif; }
-  #deck { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 8px; }
+  #deck { --text-scale: 1; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 8px; font-size: calc(14px * var(--text-scale)); }
   header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   header strong, #character { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #character, #message, #pageNumber { color: #c4b6cf; font-size: 12px; }
+  #character, #message, #pageNumber { color: #c4b6cf; font-size: calc(12px * var(--text-scale)); }
   #tools { display: flex; gap: 4px; flex: 0 0 auto; }
   #message { margin: 0; }
   #body { display: flex; flex: 1; gap: 6px; min-height: 0; }
   #cards { flex: 1; min-width: 0; overflow: auto; padding: 2px; }
-  #rows { display: grid; grid-auto-rows: minmax(48px, 1fr); gap: 6px; min-height: 100%; height: 100%; }
+  #rows { display: grid; grid-auto-rows: minmax(calc(48px * var(--text-scale)), 1fr); gap: 6px; min-height: 100%; height: 100%; }
+  #rows.portrait-actions { grid-auto-rows: var(--portrait-row, 76px); align-content: safe center; }
   .row { display: grid; gap: 6px; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
   button { min-width: 0; min-height: 32px; border: 1px solid #554468; background: linear-gradient(160deg, #28203e, #141827); color: #f3edf8; border-radius: 10px; font: inherit; padding: 4px 7px; cursor: pointer; }
   button:focus-visible { outline: 2px solid #72d4bb; outline-offset: 1px; }
   button:disabled { opacity: .55; cursor: default; }
   button[aria-pressed="true"] { color: #a9f4d9; border-color: #72d4bb; }
-  .action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; overflow: hidden; font-size: clamp(11px, 2.6vmin, 18px); }
+  .action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; overflow: hidden; font-size: calc(clamp(11px, 2.6vmin, 18px) * var(--text-scale)); }
   .action > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-align: center; }
-  .action img { flex: 0 1 auto; width: var(--art, 36px); height: var(--art, 36px); min-height: 0; border-radius: 5px; object-fit: contain; }
+  .action img { flex: none; width: var(--art, 36px); height: var(--art, 36px); display: block; border-radius: 5px; object-fit: contain; }
   .launch-tile { position: relative; isolation: isolate; border-color: #a4834f; gap: clamp(4px, 2vmin, 15px); padding: 8px;
-    color: #fff0c5; font: 700 clamp(16px, 4.5vmin, 38px)/1.08 Cinzel, Georgia, serif;
+    color: #fff0c5; font: 700 calc(clamp(16px, 4.5vmin, 38px) * var(--text-scale))/1.08 Cinzel, Georgia, serif;
     text-shadow: 0 2px 2px #100a04, 0 0 8px #100a04;
     background: linear-gradient(0deg, #130a06c9, #130a0620 85%), var(--launch-cover) center / cover, #342436; }
   .launch-tile[data-edition="retail"] { --launch-cover: radial-gradient(ellipse at 54% 29%, #ffd98b 0%, #d79058 12%, transparent 35%), linear-gradient(150deg, #170f37 14%, #643f65 49%, #d58652 50%, #311e3f 69%, #110c25 70%); }
@@ -34,10 +35,10 @@
   .launch-tile[data-seconds]:disabled { opacity: 1; }
   .launch-tile[data-seconds]::before, .launch-tile[data-seconds]::after { position: absolute; inset: 0; pointer-events: none; }
   .launch-tile[data-seconds]::before { content: ''; z-index: 2; background: conic-gradient(rgba(0, 0, 0, .76) var(--launch-progress), transparent 0); }
-  .launch-tile[data-seconds]::after { content: attr(data-seconds); z-index: 3; inset: auto 8px 8px auto; color: #ffe29d; font-size: 22px; text-shadow: 0 1px 3px #000; }
+  .launch-tile[data-seconds]::after { content: attr(data-seconds); z-index: 3; inset: auto 8px 8px auto; color: #ffe29d; font-size: calc(22px * var(--text-scale)); text-shadow: 0 1px 3px #000; }
   #rail { flex: 0 0 clamp(62px, 11vw, 106px); display: flex; flex-direction: column; gap: 4px; justify-content: safe flex-end; overflow: auto; }
   #nav button { min-height: clamp(43px, 12vmin, 74px); color: #f0d6a1; border-color: #80674a; background: linear-gradient(160deg, #3a2c39, #211b26); }
-  .nav-icon { display: block; font-size: clamp(18px, 5.5vmin, 30px); line-height: 1; }
+  .nav-icon { display: block; font-size: calc(clamp(18px, 5.5vmin, 30px) * var(--text-scale)); line-height: 1; }
   #queuePanel { display: flex; flex: 0 0 auto; flex-direction: column; gap: 4px; }
   #queue { list-style: none; display: flex; flex-direction: column-reverse; max-height: 92px; overflow: auto; gap: 3px; margin: 0; padding: 0; }
   #queue li { font-size: 11px; overflow-wrap: anywhere; }
@@ -51,13 +52,13 @@
   #queueControls button { padding-inline: 3px; font-size: 12px; }
   #queueStatus { margin: 0; color: #f0d6a1; font-size: 11px; overflow-wrap: anywhere; }
   #pager, #nav { display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: center; }
-  #pager button { min-height: 46px; font-size: 29px; line-height: 1; color: #f0d6a1; }
+  #pager button { min-height: 46px; font-size: calc(29px * var(--text-scale)); line-height: 1; color: #f0d6a1; }
   #deck[data-rail="left"] #rail { order: -1; }
   #editor { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   #editor select, #nameForm input { background: #191725; border: 1px solid #554468; border-radius: 7px; color: inherit; font: inherit; min-height: 32px; padding: 4px; min-width: 0; }
   #nameForm { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   #nameForm input { flex: 1 1 120px; }
-  #editorStatus { color: #f0d6a1; font-size: 12px; }
+  #editorStatus { color: #f0d6a1; font-size: calc(12px * var(--text-scale)); }
   #empty { align-self: center; color: #c4b6cf; text-align: center; margin: 0; }
   [hidden] { display: none !important; }
   @media (max-width: 420px) {
@@ -66,6 +67,7 @@
     #rail { flex-basis: 57px; }
   }
 </style>
+<!-- Widget overrides in PhoneBox's HTML editor: add data-text-scale="125" or data-game-icons="off" to the deck element below. -->
 <div id="deck">
   <header><strong id="title">SpellBox</strong><span id="character"></span><div id="tools"><button type="button" id="edit" aria-pressed="false" hidden>Edit page</button></div></header>
   <p id="message" role="status">Start the SpellBox Windows companion.</p>
@@ -281,28 +283,47 @@
     return button;
   }
 
+  function textScale() {
+    const percent = Number(display?.textScale ?? $('deck').dataset.textScale ?? book.textScale);
+    return Number.isFinite(percent) ? Math.max(.8, Math.min(1.5, percent / 100)) : 1;
+  }
+
   function layout(launching = false) {
     const box = $('cards');
+    const scale = Math.max(1, textScale());
     if (launching) {
       const portrait = box.clientHeight > box.clientWidth;
       return { columns: Math.max(1, Math.min(portrait ? 1 : 3, Math.floor(box.clientWidth / 128))),
-        rows: Math.max(1, Math.floor(box.clientHeight / 125)) };
+        rows: Math.max(1, Math.floor(box.clientHeight / (125 * scale))), launching };
     }
-    const columns = Math.max(1, Math.min(4, Math.floor(box.clientWidth / 85)));
-    const rows = Math.max(1, Math.floor(box.clientHeight / 68));
-    return { columns, rows };
+    const columns = Math.max(1, Math.min(4, Math.floor(box.clientWidth / (85 * (1 + (scale - 1) / 2)))));
+    const rows = Math.max(1, Math.floor(box.clientHeight / (68 * scale)));
+    return { columns, rows, launching };
   }
 
   function fillRows(cards, layout) {
     const rows = $('rows');
     rows.textContent = '';
+    rows.classList.remove('portrait-actions');
     if (!cards.length) return;
     const columns = layout.columns;
     const count = Math.ceil(cards.length / columns);
     const size = Math.floor(cards.length / count);
     const extra = cards.length % count;
-    rows.style.setProperty('--art', `${Math.min(64, Math.max(22, Math.floor($('cards').clientHeight / count * .41)))}px`);
-    rows.style.setProperty('--launch-icon-size', `${Math.min(110, Math.max(28, Math.floor($('cards').clientHeight / count * .46)))}px`);
+    const box = $('cards');
+    const scale = textScale();
+    const widestRow = Math.ceil(cards.length / count);
+    const tileWidth = (box.clientWidth - (widestRow - 1) * 6) / widestRow;
+    const availableHeight = (box.clientHeight - (count - 1) * 6) / count;
+    const boundedPortrait = !layout.launching && window.innerHeight > window.innerWidth;
+    const rowHeight = boundedPortrait ? Math.max(48, Math.min(150, Math.floor(tileWidth * .93), availableHeight)) : availableHeight;
+    if (boundedPortrait) {
+      rows.classList.add('portrait-actions');
+      rows.style.setProperty('--portrait-row', `${rowHeight}px`);
+    }
+    const artworkSize = Math.max(12, Math.floor(Math.min(58, tileWidth * .55, rowHeight - 38 * scale)));
+    rows.style.setProperty('--art', `${artworkSize}px`);
+    rows.style.setProperty('--launch-icon-size', `${Math.min(110, Math.max(24, Math.floor(Math.min(tileWidth * .42, rowHeight * .46))))}px`);
     for (let i = 0, start = 0; i < count; i++) {
       const length = size + Number(i < extra);
       const row = document.createElement('div');
@@ -433,6 +454,7 @@
     $('title').textContent = launches.length ? 'Launch WoW' :
       (form ? formLabel(form) : (menu?.name || custom || (category === 'journey' ? 'Adventure' : labels[category]) || 'SpellBox'));
     $('deck').dataset.rail = (display?.rail || book.railSide) === 'left' ? 'left' : 'right';
+    $('deck').style.setProperty('--text-scale', textScale());
     $('character').textContent = [book.character, book.className, book.level > 0 ? `Lv. ${book.level}` : ''].filter(Boolean).join(' · ');
     $('message').textContent = launches.length ? launchMessage :
       (display?.input === false && all.length ? 'Game input is off in widget settings.' :
@@ -496,7 +518,7 @@
       launchUntil = performance.now() + Math.min(10_000, next.launchCooldownUntil - current.at);
     }
     launchSnapshotAt = current?.at || 0;
-    const imageKeys = next.gameIcons && display?.icons !== false ?
+    const imageKeys = next.gameIcons && display?.icons !== false && $('deck').dataset.gameIcons !== 'off' ?
       Object.keys(value || {}).filter(name => /^phonebox-wow-icons-\d+$/.test(name)).sort() : [];
     const version = imageKeys.map(name => `${name}:${value[name]?.at}`).join(';');
     const imagesChanged = version !== artworkVersion;

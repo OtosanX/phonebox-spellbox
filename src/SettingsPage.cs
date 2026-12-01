@@ -9,7 +9,7 @@ namespace PhoneBox.Wow;
 
 internal static class SettingsPage
 {
-    private sealed record Values(bool Input, bool Icons, string? RailSide, GameLauncher[] Launchers);
+    private sealed record Values(bool Input, bool Icons, string? RailSide, int? TextScale, GameLauncher[] Launchers);
 
     internal static async Task Open(PhoneBoxClient client)
     {
@@ -67,7 +67,7 @@ internal static class SettingsPage
                 var options = File.Exists(Preferences.FilePath)
                     ? JsonSerializer.Deserialize<DeckOptions>(await File.ReadAllTextAsync(Preferences.FilePath, ct), Deck.Json) : null;
                 await Reply(response, JsonSerializer.Serialize(new Values(state.Input, options?.UseGameIcons == true,
-                    options?.RailSide, GameLaunchers.Read()), Deck.Json),
+                    options?.RailSide, Math.Clamp(options?.TextScale ?? 100, 80, 150), GameLaunchers.Read()), Deck.Json),
                     "application/json", ct);
                 return false;
             }
@@ -89,7 +89,12 @@ internal static class SettingsPage
                 await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(values.Launchers,
                     new JsonSerializerOptions(Deck.Json) { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }), ct);
                 await client.Configure(null, values.Input);
-                Preferences.Update(options => options with { UseGameIcons = values.Icons, RailSide = values.RailSide == "left" ? "left" : "right" });
+                Preferences.Update(options => options with
+                {
+                    UseGameIcons = values.Icons,
+                    RailSide = values.RailSide == "left" ? "left" : "right",
+                    TextScale = Math.Clamp(values.TextScale ?? options.TextScale, 80, 150),
+                });
                 File.Move(temporary, destination, overwrite: true);
             }
             finally { File.Delete(temporary); }
@@ -123,8 +128,14 @@ internal static class SettingsPage
         </style><h1>SpellBox Settings</h1>
         <p>In PhoneBox, open <b>Pages</b> and select a page to move or resize SpellBox. Leave a free 6 × 4 area in landscape or use a dedicated page.</p>
         <form hidden><label><input type="checkbox" id="input"> Allow the paired panel to send game keys and edit action menus</label>
-        <label><input type="checkbox" id="icons"> Show icons supplied in the local SpellBox icons folder</label>
+        <fieldset><legend>Widget appearance</legend>
+        <label><input type="checkbox" id="icons"> Show game icon images</label>
+        <p>Use PNG or JPEG images you’re authorized to use. Put them in SpellBox’s local <code>data\icons</code> folder under names like <code>texture-132320.png</code>. World of Warcraft artwork and icons belong to Blizzard Entertainment or their respective rights holders.</p>
+        <label for="scale">Text size <output id="scale-value" for="scale">100%</output></label>
+        <input type="range" id="scale" min="80" max="150" step="5" value="100">
+        <button type="button" id="reset-scale">Reset text size</button>
         <label>Navigation side<select id="rail"><option value="right">Right</option><option value="left">Left</option></select></label>
+        </fieldset>
         <details open><summary>Launchers</summary><p>Leave a path blank to hide that launcher. Enter the executable or a Steam desktop shortcut yourself.</p>
         <div id="entries"></div><button type="button" id="add">Add a custom launcher</button></details>
         <button type="submit">Save settings</button></form><p id="status" role="status">Loading…</p>
@@ -144,6 +155,10 @@ internal static class SettingsPage
         const form = $('form');
         const status = $('#status');
         const busy = new Set();
+        const scale = $('#scale');
+        function showScale() { $('#scale-value').textContent = scale.value + '%'; }
+        scale.oninput = showScale;
+        $('#reset-scale').onclick = () => { scale.value = 100; showScale(); };
         async function artwork(file, width, height, max) {
           if (!file || !['image/png','image/jpeg'].includes(file.type) || file.size > 5_000_000)
             throw Error('Choose a PNG or JPEG under 5 MB.');
@@ -197,7 +212,7 @@ internal static class SettingsPage
           try {
             const launchers = Array.from(rows.values(), get => get()).filter(entry => entry.path);
             const response = await fetch('values', {method:'POST',headers,body:JSON.stringify({
-              launchers,input:$('#input').checked,icons:$('#icons').checked,railSide:$('#rail').value})});
+              launchers,input:$('#input').checked,icons:$('#icons').checked,railSide:$('#rail').value,textScale:Number(scale.value)})});
             status.textContent = await response.text();
             if (response.ok) form.hidden = true;
           } catch { status.textContent = 'The local settings session has closed. Open SpellBox Settings again.'; }
@@ -209,6 +224,8 @@ internal static class SettingsPage
           $('#input').checked = values.input;
           $('#icons').checked = values.icons;
           $('#rail').value = values.railSide === 'left' ? 'left' : 'right';
+          scale.value = values.textScale || 100;
+          showScale();
           values.launchers.forEach(add);
           for (const edition of ['retail','classic','forever']) {
             const name = 'WoW ' + edition[0].toUpperCase() + edition.slice(1);
