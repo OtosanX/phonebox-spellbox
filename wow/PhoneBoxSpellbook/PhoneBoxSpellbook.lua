@@ -472,6 +472,13 @@ SlashCmdList.PHONEBOXSPELLBOOK = function()
     end
 end
 
+SLASH_PHONEBOXSPELLBOOKVERSION1 = "/pbversion"
+SlashCmdList.PHONEBOXSPELLBOOKVERSION = function()
+    local metadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    local version = metadata and metadata("PhoneBoxSpellbook", "Version") or "unknown"
+    print("PhoneBox Spellbook " .. version .. ". Check CurseForge for the WoW add-on or open SpellBox Settings on your PC to check for companion updates.")
+end
+
 -- The Windows companion samples this visible indicator. WoW controls stealth through
 -- its secure state driver. The last swatch represents the public shapeshift form ID.
 do

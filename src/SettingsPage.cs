@@ -9,7 +9,7 @@ namespace PhoneBox.Wow;
 
 internal static class SettingsPage
 {
-    private sealed record Values(bool Input, bool Icons, GameLauncher[] Launchers);
+    private sealed record Values(bool Input, bool Icons, GameLauncher[] Launchers, bool CheckForUpdates);
 
     internal static async Task Open(PhoneBoxClient client)
     {
@@ -54,20 +54,36 @@ internal static class SettingsPage
             await Reply(response, Page, "text/html", ct);
             return false;
         }
-        if (request.RawUrl != route + "values" || request.Headers["X-SpellBox-Settings"] != "1")
+        var updateRequest = request.RawUrl == route + "updates";
+        if ((request.RawUrl != route + "values" && !updateRequest) || request.Headers["X-SpellBox-Settings"] != "1")
         {
             response.StatusCode = 404;
             return false;
         }
         try
         {
+            if (updateRequest)
+            {
+                if (request.HttpMethod != "POST" || request.Headers["Origin"] != origin)
+                {
+                    response.StatusCode = 400;
+                    return false;
+                }
+                var result = await Updates.Check(manual: true, ct);
+                await Reply(response, JsonSerializer.Serialize(Updates.ForSettings(result, DateTimeOffset.UtcNow), Deck.Json), "application/json", ct);
+                return false;
+            }
             if (request.HttpMethod == "GET")
             {
                 var state = await client.WidgetState(ct);
                 var options = File.Exists(Preferences.FilePath)
                     ? JsonSerializer.Deserialize<DeckOptions>(await File.ReadAllTextAsync(Preferences.FilePath, ct), Deck.Json) : null;
-                await Reply(response, JsonSerializer.Serialize(new Values(state.Input, options?.UseGameIcons == true, GameLaunchers.Read()), Deck.Json),
-                    "application/json", ct);
+                await Reply(response, JsonSerializer.Serialize(new
+                {
+                    state.Input, Icons = options?.UseGameIcons == true, Launchers = GameLaunchers.Read(),
+                    CheckForUpdates = options?.CheckForUpdates == true, CurrentVersion = Updates.Current,
+                    LastCheck = Updates.ForSettings(Updates.Read(), DateTimeOffset.UtcNow),
+                }, Deck.Json), "application/json", ct);
                 return false;
             }
             if (request.HttpMethod != "POST" || request.Headers["Origin"] != origin ||
@@ -88,7 +104,7 @@ internal static class SettingsPage
                 await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(values.Launchers,
                     new JsonSerializerOptions(Deck.Json) { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }), ct);
                 await client.Configure(null, values.Input);
-                Preferences.SetGameIcons(values.Icons);
+                Preferences.Update(options => options with { UseGameIcons = values.Icons, CheckForUpdates = values.CheckForUpdates });
                 File.Move(temporary, destination, overwrite: true);
             }
             finally { File.Delete(temporary); }
@@ -132,6 +148,13 @@ internal static class SettingsPage
         <p id="icons-help">Optional. Use PNG or JPEG images you have permission to use in SpellBox’s local <code>data\icons</code> folder. World of Warcraft icons belong to Blizzard Entertainment or their respective rights holders.</p>
         </fieldset>
         <p>Hold a SpellBox home tile on your panel to change font size, icon size or navigation.</p>
+        <fieldset><legend>SpellBox updates</legend>
+        <p>Installed version <strong id="installedVersion"></strong></p>
+        <label><input type="checkbox" id="autoUpdates"> Check GitHub once a day and show available updates on the panel</label>
+        <p>SpellBox checks the public release list. You choose when to download and install updates.</p>
+        <button type="button" id="checkUpdates">Check for updates</button>
+        <a href="https://github.com/OtosanX/phonebox-spellbox/releases" target="_blank" rel="noopener noreferrer">Open SpellBox releases</a>
+        <p id="updateStatus" role="status"></p></fieldset>
         <details open><summary>Launchers</summary>
         <p>Leave a path blank to hide that tile. Enter the executable or Steam desktop shortcut you already use. SpellBox only checks the paths you enter.</p>
         <p>For a custom server, select <b>Add a custom launcher</b> and enter its executable and optional game process name. Launching another client does not add in-game support for it.</p>
@@ -203,6 +226,23 @@ internal static class SettingsPage
           $('#entries').append(row);
         }
         $('#add').onclick = () => add({});
+        function showCheck(check) {
+          if (!check) return;
+          $('#updateStatus').textContent = check.status === 'busy' ? 'A check is already running. Try again shortly.' :
+            check.status !== 'ok' ? 'Could not check GitHub. Try again later.' :
+            check.latest ? `SpellBox ${check.latest} is available.` : 'You have the latest version for your release channel.';
+        }
+        $('#checkUpdates').onclick = async () => {
+          const button = $('#checkUpdates');
+          button.disabled = true;
+          $('#updateStatus').textContent = 'Checking GitHub…';
+          try {
+            const response = await fetch('updates', {method:'POST', headers});
+            if (!response.ok) throw Error();
+            showCheck(await response.json());
+          } catch { $('#updateStatus').textContent = 'Could not check GitHub. Try again later.'; }
+          finally { button.disabled = false; }
+        };
         form.onsubmit = async event => {
           event.preventDefault();
           if (busy.size) { status.textContent = 'Wait for artwork to finish loading.'; return; }
@@ -210,7 +250,7 @@ internal static class SettingsPage
           try {
             const launchers = Array.from(rows.values(), get => get()).filter(entry => entry.path);
             const response = await fetch('values', {method:'POST',headers,body:JSON.stringify({
-              launchers,input:$('#input').checked,icons:$('#icons').checked})});
+              launchers,input:$('#input').checked,icons:$('#icons').checked,checkForUpdates:$('#autoUpdates').checked})});
             status.textContent = await response.text();
             if (response.ok) form.hidden = true;
           } catch { status.textContent = 'The local settings session has closed. Open SpellBox Settings again.'; }
@@ -221,6 +261,9 @@ internal static class SettingsPage
         }).then(values => {
           $('#input').checked = values.input;
           $('#icons').checked = values.icons;
+          $('#autoUpdates').checked = values.checkForUpdates;
+          $('#installedVersion').textContent = values.currentVersion;
+          showCheck(values.lastCheck);
           values.launchers.forEach(add);
           for (const edition of ['retail','classic','forever']) {
             const name = 'WoW ' + edition[0].toUpperCase() + edition.slice(1);

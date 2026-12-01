@@ -1,4 +1,9 @@
-## SpellBox 1.2.25-beta.6
+## SpellBox 1.2.25-beta.7
+
+- Select **Check for updates** in Windows SpellBox Settings, or turn on the optional daily check to show available updates on the panel. The companion checks published releases for its release channel. Downloads and installs are manual.
+- In WoW, type `/pbversion` to show the installed PhoneBox Spellbook version and where to get updates.
+
+## Changes carried forward from beta 6
 
 - Windows settings explain what paired panels can do when WoW controls are enabled and how the add-on uses temporary key combinations. Saved WoW keybinds stay intact.
 - The optional WoW icon toggle is in Windows SpellBox Settings. Hold a home tile on the panel for live font and icon size previews.

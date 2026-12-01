@@ -127,6 +127,9 @@ static async Task Watch(PhoneBoxClient client, CancellationToken ct)
     DeckOptions? options = null;
     string? sent = null, shownError = null;
     var last = -15_000L;
+    var updatePollAt = 0L;
+    UpdateResult? update = null;
+    Task<UpdateResult>? updateTask = null;
     var since = Stopwatch.StartNew();
     var icons = new GameIcons(client);
     using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
@@ -148,6 +151,18 @@ static async Task Watch(PhoneBoxClient client, CancellationToken ct)
                     JsonSerializer.Deserialize<DeckOptions>(await File.ReadAllTextAsync(optionsPath, ct), Deck.Json);
                 stamp = modified;
             }
+            if (updateTask?.IsCompleted == true)
+            {
+                update = await updateTask;
+                updateTask = null;
+            }
+            if (since.ElapsedMilliseconds >= updatePollAt)
+            {
+                updatePollAt = since.ElapsedMilliseconds + 15_000;
+                update = Updates.Read();
+                if (options?.CheckForUpdates == true && updateTask is null && Updates.IsDue(update, DateTimeOffset.UtcNow))
+                    updateTask = Updates.Check(manual: false, ct);
+            }
             var (book, status) = WowSpellbook.Read();
             var window = book is null ? 0 : GameInput.FocusedWindow(book.ProcessId);
             var currentOptions = state.Icons is bool artwork ? (options ?? new DeckOptions()) with { UseGameIcons = artwork } : options;
@@ -160,7 +175,8 @@ static async Task Watch(PhoneBoxClient client, CancellationToken ct)
             var until = remaining > 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + remaining : 0;
             var form = WowStealth.Read(window);
             var snapshot = Deck.Snapshot(book, status, window != 0, form.Stealth, currentOptions, state.Input, launchers, until,
-                book is null ? null : Deck.ActiveForm(book, form), running, configured.Length > 0);
+                book is null ? null : Deck.ActiveForm(book, form), running, configured.Length > 0,
+                Updates.Available(update, DateTimeOffset.UtcNow));
             if (currentOptions?.UseGameIcons == true || snapshot != sent) icons.Refresh(snapshot, ct);
             if (snapshot != sent || since.ElapsedMilliseconds - last >= 10_000)
             {

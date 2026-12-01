@@ -10,7 +10,7 @@ internal sealed record DeckButton(string Id, string Name, string Category, int I
 internal sealed record Favorite(string Id, string? Label = null, string? Folder = null);
 internal sealed record DeckOptions(Favorite[]? Favorites = null, bool UseGameIcons = false, string? RailSide = null,
     DeckMenu[]? Menus = null, MenuPlacement[]? Placements = null, int NextMenuId = MenuEditor.FirstMenu, int TextScale = 100,
-    bool ShowLaunchers = true, int IconScale = 100);
+    bool ShowLaunchers = true, int IconScale = 100, bool CheckForUpdates = false);
 
 internal static class Deck
 {
@@ -100,7 +100,7 @@ internal static class Deck
 
     internal static string Snapshot(WowSpellList? book, string? status, bool focused, bool? stealth, DeckOptions? options,
         bool inputEnabled = true, LaunchTile[]? launchers = null, long launchCooldownUntil = 0, int? activeForm = null,
-        bool gameRunning = false, bool hasLaunchers = false)
+        bool gameRunning = false, bool hasLaunchers = false, string? availableUpdate = null)
     {
         var textScale = Math.Clamp(options?.TextScale ?? 100, 80, 150);
         var iconScale = Math.Clamp(options?.IconScale ?? 100, 50, 150);
@@ -109,7 +109,7 @@ internal static class Deck
         var showLaunchers = options?.ShowLaunchers != false;
         if (launchers is { Length: > 0 } || book is null)
             return JsonSerializer.Serialize(new { status, launchers, launchCooldownUntil, textScale, iconScale, gameIcons,
-                railSide, showLaunchers, inputEnabled, gameRunning, hasLaunchers }, Json);
+                railSide, showLaunchers, inputEnabled, gameRunning, hasLaunchers, availableUpdate }, Json);
         var actions = Actions(book);
         var entries = actions.Select(a => new
         {
@@ -132,7 +132,7 @@ internal static class Deck
             folderIcons = gameIcons ? Artwork.Folders : null,
             genericFolderIcon = gameIcons ? Artwork.Folder : null,
             unknownIcon = gameIcons ? Artwork.Unknown : null,
-            railSide, showLaunchers, hasLaunchers, gameRunning = true,
+            railSide, showLaunchers, hasLaunchers, gameRunning = true, availableUpdate,
             pages = MenuEditor.Pages,
             menus = options?.Menus ?? [],
             placements = MenuEditor.VisiblePlacements(options, actions),

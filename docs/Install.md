@@ -56,6 +56,8 @@ If a PhoneBox test or portable build offers an update but stays on the same vers
 
 ### Update SpellBox
 
+Open **SpellBox Settings** on Windows and select **Check for updates**. Optional daily checks are off by default. When enabled, they compare published GitHub releases against the installed companion and show a notice on the SpellBox home screen if a newer release is available. Beta installations see prereleases, and stable installations check stable releases. In WoW, `/pbversion` shows the installed add-on version. CurseForge handles its own add-on updates.
+
 Re-run the setup from the new Windows ZIP. The agent's versioned settings API protects unrelated changes from stale writes. The installer backs up SpellBox entries and local preferences before setup changes into `%LOCALAPPDATA%\SpellBox\backups`. Keep these backups private. The connector and in-game add-on use separate installations and preserve existing SavedVariables, including action reservations and bar bindings.
 
 Setup refreshes shipped HTML when it still matches the package that installed it. A modified tile or one from an older package has its HTML kept. To replace that HTML intentionally, back up the version you want to keep and run `.\Install-SpellBox.cmd -RefreshWidget`. This retains placement and other widget options. If migrating from a test build that used an experimental catalog widget, export its layout first and install the supported tile on the official PhoneBox profile. Earlier standalone portable installations can transfer their local launcher and deck files when the existing owned shortcut points to the portable connector. A legacy Deck backup can supply linked actions using `SpellBox.exe import-deck <backup>`.

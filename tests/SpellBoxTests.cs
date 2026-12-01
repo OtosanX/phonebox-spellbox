@@ -143,6 +143,39 @@ public sealed class SpellBoxTests
     }
 
     [Fact]
+    public void UpdateDiscoveryUsesPublishedReleasesAndComparesBetaNumbers()
+    {
+        using var json = JsonDocument.Parse("""
+            [
+              {"tag_name":"v1.2.25-beta.12","draft":true,"prerelease":true},
+              {"tag_name":"v1.2.25-beta.10","draft":false,"prerelease":true},
+              {"tag_name":"v1.2.25-beta.9","draft":false,"prerelease":true},
+              {"tag_name":"v1.2.25-beta.8","draft":false,"prerelease":false},
+              {"tag_name":"v2.0.0-rc.1","draft":false,"prerelease":true},
+              {"tag_name":"v1.2.24","draft":false,"prerelease":false}
+            ]
+            """);
+        Assert.Equal("1.2.25-beta.10", Updates.Latest(json.RootElement, "1.2.25-beta.6"));
+        Assert.Null(Updates.Latest(json.RootElement, "1.2.25-beta.10"));
+        Assert.Equal("1.2.24", Updates.Latest(json.RootElement, "1.2.23"));
+        Assert.False(new DeckOptions().CheckForUpdates);
+    }
+
+    [Fact]
+    public void UpdateDiscoveryCanOfferStableAndInvalidatesStaleNotices()
+    {
+        using var json = JsonDocument.Parse("""[{"tag_name":"v1.2.25","draft":false,"prerelease":false}]""");
+        Assert.Equal("1.2.25", Updates.Latest(json.RootElement, "1.2.25-beta.12"));
+        var now = DateTimeOffset.UtcNow;
+        var cached = new UpdateResult(now, "9.0.0", "ok");
+        Assert.False(Updates.IsDue(cached, now.AddHours(23)));
+        Assert.True(Updates.IsDue(cached, now.AddHours(24)));
+        Assert.Equal("9.0.0", Updates.Available(cached, now));
+        Assert.Null(Updates.Available(cached, now.AddDays(7)));
+        Assert.Null(Updates.ForSettings(cached with { Latest = Updates.Current }, now)!.Latest);
+    }
+
+    [Fact]
     public void EnablingIconsDoesNotRequireAnInGameExport()
     {
         using var client = new PhoneBoxClient(18765);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.25-beta.7
+
+- Check for published SpellBox releases from Windows settings. Optional daily checks show an update notice on the panel.
+- Add `/pbversion` to show the installed WoW add-on version and where to find updates.
+
 ## 1.2.25-beta.6
 
 - Clarify what enabling WoW controls and SpellBox menu editing allows, and explain how temporary bindings interact with saved WoW keybinds.

@@ -66,6 +66,17 @@ async function publish(overrides) {
     };
     await frame.getByText('Fixture · Rogue · Lv. 27').waitFor();
     if (!native) {
+      await publish({ stealth: false, buttons: rogueButtons, availableUpdate: '1.2.25-beta.8' });
+      const notice = frame.locator('#updateNotice');
+      await frame.getByText('SpellBox 1.2.25-beta.8 is available. Open SpellBox Settings on your PC.', { exact: true }).waitFor();
+      await button('Spells').click();
+      await notice.waitFor({ state: 'hidden' });
+      await button('Home').click();
+      await notice.waitFor();
+      await publish({ stealth: false, buttons: rogueButtons });
+      await notice.waitFor({ state: 'hidden' });
+    }
+    if (!native) {
       const spellbookArt = button('Spells').locator('img');
       await spellbookArt.waitFor();
       const size = await spellbookArt.evaluate(img => [img.naturalWidth, img.naturalHeight]);
