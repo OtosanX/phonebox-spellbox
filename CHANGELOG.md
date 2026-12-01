@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.25-beta.4
+
+- Hold a Spellbox home tile to open Settings. Preview text sizing and save appearance, navigation side, and launcher visibility on the Windows companion.
+- Make launcher setup optional during installation. Keep Retail, Classic, and WoW Forever presets, and support local artwork paths for custom launchers.
+- Explain whether WoW is closed, waiting for in-game data, or disconnected from the companion.
+- Package the matching WoW Forever add-on with the existing export and binding format.
+
 ## 1.2.25-beta.3
 
 - Add original full-square artwork for the Spells folder.
