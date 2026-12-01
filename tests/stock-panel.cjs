@@ -111,6 +111,7 @@ async function publish(overrides) {
         await frame.getByRole('region', { name: 'SpellBox settings' }).waitFor();
         assert.equal(await button(name).isVisible(), false, 'Holding a tile opens settings without activating it');
         const scale = frame.getByRole('slider', { name: 'Text size', exact: false });
+        assert.equal(await frame.getByRole('checkbox', { name: 'Show game icons' }).count(), 0);
         const initial = await fontSize();
         await scale.fill('140');
         assert(await fontSize() > initial, 'The action preview grows as the slider moves');

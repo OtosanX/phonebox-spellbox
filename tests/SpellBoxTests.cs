@@ -129,8 +129,10 @@ public sealed class SpellBoxTests
         var changed = Deck.ApplyWidgetSettings(original, [7, Deck.SaveWidgetSettings, 0, 0, 145, 1, 1]);
         Assert.Equal(145, changed.TextScale);
         Assert.Equal("left", changed.RailSide);
-        Assert.True(changed.UseGameIcons);
+        Assert.False(changed.UseGameIcons);
         Assert.False(changed.ShowLaunchers);
+        var iconsEnabled = original with { UseGameIcons = true };
+        Assert.True(Deck.ApplyWidgetSettings(iconsEnabled, [8, Deck.SaveWidgetSettings, 0, 0, 145, 1, 2, 125]).UseGameIcons);
         Assert.Same(original.Menus, changed.Menus);
         var resized = Deck.ApplyWidgetSettings(changed, [8, Deck.SaveWidgetSettings, 0, 0, 140, 0, 3, 125]);
         Assert.Equal(125, resized.IconScale);

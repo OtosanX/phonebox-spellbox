@@ -173,7 +173,8 @@ try {
   if ($blocked.ExitCode -ne 1) { throw 'The companion accepted a request with input disabled.' }
   $kept = Get-Content -LiteralPath $prefs -Raw | ConvertFrom-Json
   if (!$Native -and ($kept.textScale -ne 140 -or $kept.iconScale -ne 125)) { throw 'The widget appearance was not saved on Windows.' }
-  Send-MenuEdit 104 ([byte[]]@(7, 6, 0, 0, 130, 1, 1))
+  Invoke-SpellBox 'game-icons on'
+  Send-MenuEdit 104 ([byte[]]@(8, 6, 0, 0, 130, 1, 0, 125))
   $kept = Get-Content -LiteralPath $prefs -Raw | ConvertFrom-Json
   if ($kept.textScale -ne 130 -or $kept.railSide -ne 'left' -or !$kept.useGameIcons -or $kept.showLaunchers) {
     throw 'The appearance save with game input disabled did not persist.'

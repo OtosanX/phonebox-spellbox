@@ -93,7 +93,7 @@ internal static class Deck
             TextScale = request[4],
             IconScale = request.Length == 8 ? request[7] : options.IconScale,
             RailSide = request[5] == 1 ? "left" : "right",
-            UseGameIcons = (request[6] & 1) != 0,
+            // Older widgets sent an artwork flag here. Only Windows settings own that preference now.
             ShowLaunchers = (request[6] & 2) != 0,
         };
     }

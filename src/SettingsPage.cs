@@ -9,7 +9,7 @@ namespace PhoneBox.Wow;
 
 internal static class SettingsPage
 {
-    private sealed record Values(bool Input, GameLauncher[] Launchers);
+    private sealed record Values(bool Input, bool Icons, GameLauncher[] Launchers);
 
     internal static async Task Open(PhoneBoxClient client)
     {
@@ -64,7 +64,9 @@ internal static class SettingsPage
             if (request.HttpMethod == "GET")
             {
                 var state = await client.WidgetState(ct);
-                await Reply(response, JsonSerializer.Serialize(new Values(state.Input, GameLaunchers.Read()), Deck.Json),
+                var options = File.Exists(Preferences.FilePath)
+                    ? JsonSerializer.Deserialize<DeckOptions>(await File.ReadAllTextAsync(Preferences.FilePath, ct), Deck.Json) : null;
+                await Reply(response, JsonSerializer.Serialize(new Values(state.Input, options?.UseGameIcons == true, GameLaunchers.Read()), Deck.Json),
                     "application/json", ct);
                 return false;
             }
@@ -86,6 +88,7 @@ internal static class SettingsPage
                 await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(values.Launchers,
                     new JsonSerializerOptions(Deck.Json) { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }), ct);
                 await client.Configure(null, values.Input);
+                Preferences.SetGameIcons(values.Icons);
                 File.Move(temporary, destination, overwrite: true);
             }
             finally { File.Delete(temporary); }
@@ -118,7 +121,16 @@ internal static class SettingsPage
         button{font:inherit;padding:.4rem .8rem;margin:.4rem .4rem .4rem 0}fieldset{margin:.8rem 0}
         </style><h1>SpellBox Settings</h1>
         <p>In PhoneBox, open <b>Pages</b> and select a page to move or resize SpellBox. Leave a free 6 × 4 area in landscape or use a dedicated page.</p>
-        <form hidden><label><input type="checkbox" id="input"> Allow the paired panel to send game keys and edit action menus</label>
+        <form hidden>
+        <fieldset><legend>WoW controls</legend>
+        <label><input type="checkbox" id="input" aria-describedby="input-help binding-help"> Enable WoW controls and edit SpellBox menus from paired panels</label>
+        <p id="input-help">When WoW is in front, tapping a SpellBox action sends its assigned key combination. Menu edits change the SpellBox widget’s folders and buttons.</p>
+        <p id="binding-help"><b>About hotkeys.</b> The in-game add-on temporarily uses unused WoW key combinations. It does not overwrite your saved WoW keybinds. If you change your keybinds in WoW, run <code>/reload</code> outside combat before using the panel again. A conflicting SpellBox action may appear disabled.</p>
+        </fieldset>
+        <fieldset><legend>Game artwork</legend>
+        <label><input type="checkbox" id="icons" aria-describedby="icons-help"> Use World of Warcraft icons</label>
+        <p id="icons-help">Optional. Use PNG or JPEG images you have permission to use in SpellBox’s local <code>data\icons</code> folder. World of Warcraft icons belong to Blizzard Entertainment or their respective rights holders.</p>
+        </fieldset>
         <p>Hold a SpellBox home tile on your panel to change font size, icon size or navigation.</p>
         <details open><summary>Launchers</summary>
         <p>Leave a path blank to hide that tile. Enter the executable or Steam desktop shortcut you already use. SpellBox only checks the paths you enter.</p>
@@ -198,7 +210,7 @@ internal static class SettingsPage
           try {
             const launchers = Array.from(rows.values(), get => get()).filter(entry => entry.path);
             const response = await fetch('values', {method:'POST',headers,body:JSON.stringify({
-              launchers,input:$('#input').checked})});
+              launchers,input:$('#input').checked,icons:$('#icons').checked})});
             status.textContent = await response.text();
             if (response.ok) form.hidden = true;
           } catch { status.textContent = 'The local settings session has closed. Open SpellBox Settings again.'; }
@@ -208,6 +220,7 @@ internal static class SettingsPage
           return response.json();
         }).then(values => {
           $('#input').checked = values.input;
+          $('#icons').checked = values.icons;
           values.launchers.forEach(add);
           for (const edition of ['retail','classic','forever']) {
             const name = 'WoW ' + edition[0].toUpperCase() + edition.slice(1);
