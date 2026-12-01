@@ -60,6 +60,17 @@
   #nameForm input { flex: 1 1 120px; }
   #editorStatus { color: #f0d6a1; font-size: calc(12px * var(--text-scale)); }
   #empty { align-self: center; color: #c4b6cf; text-align: center; margin: 0; }
+  #widgetSettings { flex: 1; min-height: 0; overflow: auto; touch-action: pan-y; }
+  #settingsTabs { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; text-align: center; }
+  #settingsTabs button, #widgetSettings footer button { min-height: 44px; }
+  .settings-page { margin: 8px 0; }
+  .settings-page label { display: block; padding: 8px 0; }
+  .settings-page input[type="range"], .settings-page select { width: 100%; }
+  #fontExample { border: 1px solid #4b3d60; border-radius: 8px; padding: 8px; }
+  #fontExample .action { width: min(100%, 12em); min-height: 64px; margin: 6px auto; }
+  #fontExample p { margin: 0; color: #c4b6cf; font-size: calc(14px * var(--text-scale)); }
+  #widgetSettings footer { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  #launcherHelp { margin: 0; overflow: auto; touch-action: pan-y; }
   [hidden] { display: none !important; }
   @media (max-width: 420px) {
     header { flex-wrap: wrap; }
@@ -69,7 +80,7 @@
 </style>
 <!-- Widget overrides in PhoneBox's HTML editor: add data-text-scale="125" or data-game-icons="off" to the deck element below. -->
 <div id="deck">
-  <header><strong id="title">SpellBox</strong><span id="character"></span><div id="tools"><button type="button" id="edit" aria-pressed="false" hidden>Edit page</button></div></header>
+  <header><strong id="title">SpellBox</strong><span id="character"></span><div id="tools"><button type="button" id="launcherHelpButton" aria-controls="launcherHelp" hidden>Launcher setup</button><button type="button" id="edit" aria-pressed="false" hidden>Edit page</button></div></header>
   <p id="message" role="status">Start the SpellBox Windows companion.</p>
   <div id="editor" hidden>
     <select id="category" aria-label="Action category"></select>
@@ -89,6 +100,39 @@
     <button type="button" id="confirmDelete">Delete</button>
     <button type="button" id="cancelDelete">Cancel</button>
   </div>
+  <p id="launcherHelp" hidden>On the PC, open SpellBox Settings from Start, then open Launchers. Enter the game executable or a Steam desktop shortcut and save. You can also edit launchers.json in SpellBox’s data folder.</p>
+  <section id="widgetSettings" aria-label="SpellBox settings" hidden>
+    <nav id="settingsTabs" aria-label="Settings pages">
+      <button type="button" id="settingsPrev" aria-label="Previous settings tab">‹</button>
+      <strong id="settingsTabName"></strong>
+      <button type="button" id="settingsNext" aria-label="Next settings tab">›</button>
+    </nav>
+    <div class="settings-page" id="appearanceSettings">
+      <label for="fontScale">Text size <output id="fontValue" for="fontScale"></output></label>
+      <input type="range" id="fontScale" min="80" max="150" step="1">
+      <label><input type="checkbox" id="useGameIcons"> Show game icons</label>
+      <small>Optional game icons belong to Blizzard Entertainment or their respective rights holders. Use images you’re allowed to use.</small>
+      <div id="fontExample">
+        <header><strong>Action Bar</strong></header>
+        <div class="action"><span>Example action</span></div>
+        <p>Bring WoW to the front to send game keys.</p>
+      </div>
+    </div>
+    <div class="settings-page" id="navigationSettings" hidden>
+      <label for="navigationSide">Navigation side</label>
+      <select id="navigationSide"><option value="right">Right</option><option value="left">Left</option></select>
+      <p>Moves the page arrows and folder controls.</p>
+    </div>
+    <div class="settings-page" id="launcherSettings" hidden>
+      <label><input type="checkbox" id="showLaunchers"> Show configured launcher tiles</label>
+      <p>Set up game and artwork paths in SpellBox Settings on the PC. The same settings can be edited in launchers.json.</p>
+    </div>
+    <footer>
+      <button type="button" id="saveWidgetSettings">Save</button>
+      <button type="button" id="closeWidgetSettings">Cancel</button>
+      <span id="widgetSettingsStatus" role="status"></span>
+    </footer>
+  </section>
   <div id="body">
     <main id="cards" aria-label="SpellBox actions"><div id="rows"></div></main>
     <aside id="rail" aria-label="SpellBox navigation">
@@ -112,7 +156,8 @@
   const key = 'phonebox-wow', shortcut = 'phonebox-wow-action';
   const display = window.spellBoxDisplay;
   const spellsArt = "__SPELLBOX_SPELLS_JPEG__";
-  const offline = 'Start the SpellBox Windows companion.';
+  const offline = 'SpellBox companion isn’t connected. Open SpellBox on your PC.';
+  const saveSettingsOperation = 6;
   const $ = (id) => document.getElementById(id);
   const labels = { spell: 'Spells', macro: 'Macros', addon: 'Party & Raid', bar: 'Action Bar',
     adventure: 'Adventure', camping: 'Camping', item: 'Items', trinket: 'Trinkets', food: 'Food & Drink',
@@ -124,6 +169,11 @@
   let artwork = {}, artworkVersion = '';
   let launchUntil = 0, launchResultAt = 0, launchSnapshotAt = 0, launchMessage = '';
   let lastTap = -Infinity, editCategory = 'selected', nameMode = 0, pending = null, editStatus = '';
+  let settingsDraft = null, settingsTab = 0, settingsStatus = '', helpOpen = false;
+  let savedSettings = null, settingsSavedAt = 0;
+  const settingsTabs = [
+    ['appearanceSettings', 'Appearance'], ['navigationSettings', 'Navigation'], ['launcherSettings', 'Launchers'],
+  ];
   const buttons = () => Array.isArray(book.buttons) ? book.buttons : [];
   const favorites = () => Array.isArray(book.favorites) ? book.favorites : [];
   const menus = () => Array.isArray(book.menus) ? book.menus : [];
@@ -142,7 +192,81 @@
   const formLabel = (id) => book.forms?.[id] || `Form ${id}`;
   const expires = () => current && (!Number.isFinite(current.expiresAt) || current.expiresAt > Date.now());
   const inputAllowed = () => display?.input !== false && book.inputEnabled !== false;
-  const launchChoices = () => display?.launch !== false && Array.isArray(book.launchers) ? book.launchers : [];
+  const launchChoices = () => display?.launch !== false && (savedSettings?.showLaunchers ?? book.showLaunchers) !== false &&
+    Array.isArray(book.launchers) ? book.launchers : [];
+
+  function openSettings() {
+    if (pending) return;
+    settingsDraft = { ...(savedSettings || {
+      textScale: Number(book.textScale) || 100,
+      railSide: book.railSide === 'left' ? 'left' : 'right',
+      gameIcons: book.gameIcons === true,
+      showLaunchers: book.showLaunchers !== false,
+    }) };
+    settingsTab = 0;
+    settingsStatus = '';
+    render();
+    $('settingsNext').focus();
+  }
+
+  function renderSettings() {
+    const { textScale, gameIcons, railSide, showLaunchers } = settingsDraft;
+    $('settingsTabName').textContent = settingsTabs[settingsTab][1];
+    settingsTabs.forEach(([id], tab) => { $(id).hidden = tab !== settingsTab; });
+    $('fontScale').value = textScale;
+    $('fontValue').textContent = `${textScale}%`;
+    $('deck').style.setProperty('--text-scale', textScale / 100);
+    $('useGameIcons').checked = gameIcons;
+    $('navigationSide').value = railSide;
+    $('showLaunchers').checked = showLaunchers;
+    const saving = pending?.operation === saveSettingsOperation;
+    for (const id of ['fontScale', 'useGameIcons', 'navigationSide', 'showLaunchers', 'closeWidgetSettings'])
+      $(id).disabled = saving;
+    $('saveWidgetSettings').disabled = saving || !expires() || !window.phonebox;
+    $('widgetSettingsStatus').textContent = settingsStatus ||
+      (!expires() ? 'Connect to the Windows companion to save.' : '');
+  }
+
+  function bindHomeHold(button, click) {
+    let timer = 0, startX = 0, startY = 0, consumed = false;
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    const start = (point) => {
+      stop();
+      consumed = false;
+      startX = point.clientX;
+      startY = point.clientY;
+      timer = setTimeout(() => {
+        timer = 0;
+        if (!button.isConnected || button.disabled) return;
+        consumed = true;
+        openSettings();
+      }, 650);
+    };
+    const move = (point) => {
+      if (timer && Math.hypot(point.clientX - startX, point.clientY - startY) > 12) {
+        consumed = true;
+        stop();
+      }
+    };
+    if (window.PointerEvent) {
+      button.onpointerdown = (event) => { if (event.isPrimary && event.button === 0) start(event); };
+      button.onpointermove = move;
+      button.onpointerup = button.onpointerleave = button.onpointercancel = stop;
+    } else {
+      button.ontouchstart = (event) => { if (event.touches.length === 1) start(event.touches[0]); else stop(); };
+      button.ontouchmove = (event) => { if (event.touches.length === 1) move(event.touches[0]); else stop(); };
+      button.ontouchend = button.ontouchcancel = stop;
+      button.onmousedown = (event) => { if (event.button === 0) start(event); };
+      button.onmousemove = move;
+      button.onmouseup = button.onmouseleave = stop;
+    }
+    button.oncontextmenu = (event) => event.preventDefault();
+    button.onkeydown = (event) => {
+      if (event.shiftKey && event.key === 'Enter') { event.preventDefault(); openSettings(); }
+    };
+    button.setAttribute('aria-description', 'Hold, or press Shift and Enter, to open SpellBox settings.');
+    button.onclick = (event) => { if (!consumed) click(event); consumed = false; };
+  }
 
   function paintCooldown() {
     const remaining = Math.max(0, launchUntil - performance.now());
@@ -202,7 +326,7 @@
   }
 
   function request(operation, id, data) {
-    if (pending || !inputAllowed() || !expires() || !window.phonebox) return;
+    if (pending || (operation !== saveSettingsOperation && !inputAllowed()) || !expires() || !window.phonebox) return;
     const bytes = [4 + data.length, operation, id >> 8, id & 255, ...data];
     if (bytes.length > 84) { editStatus = 'Use a shorter menu name.'; render(); return; }
     const transaction = crypto.getRandomValues(new Uint16Array(1))[0] % 2048;
@@ -211,7 +335,8 @@
       const packed = (bytes[i] << 16) | ((bytes[i + 1] || 0) << 8) | (bytes[i + 2] || 0);
       packets.push(-1 - (transaction * 28 + packets.length) * 16777216 - packed);
     }
-    if (operation === 5) queueStatus = 'Sending…';
+    if (operation === saveSettingsOperation) settingsStatus = 'Saving…';
+    else if (operation === 5) queueStatus = 'Sending…';
     else editStatus = 'Saving…';
     pending = { transaction, packets, position: 0, operation, timeout: 0 };
     sendEditPacket();
@@ -221,7 +346,8 @@
   function sendEditPacket() {
     window.phonebox.run(shortcut, pending.packets[pending.position]);
     pending.timeout = setTimeout(() => {
-      if (pending.operation === 5) queueStatus = 'Could not confirm. Check WoW before retrying.';
+      if (pending.operation === saveSettingsOperation) settingsStatus = 'No confirmation from Windows. Try again.';
+      else if (pending.operation === 5) queueStatus = 'Could not confirm. Check WoW before retrying.';
       else editStatus = 'No confirmation from Windows. Try again.';
       pending = null;
       render();
@@ -229,7 +355,8 @@
   }
 
   function acknowledge(value) {
-    const result = pending && value?.[`phonebox-wow-edit-${pending.transaction}`]?.data;
+    const acknowledgement = pending && value?.[`phonebox-wow-edit-${pending.transaction}`];
+    const result = acknowledgement?.data;
     if (!result || result.packet !== pending.packets[pending.position]) return false;
     clearTimeout(pending.timeout);
     if (!result.error && !result.done && pending.position + 1 < pending.packets.length) {
@@ -239,6 +366,14 @@
     }
     const { operation } = pending;
     pending = null;
+    if (operation === saveSettingsOperation) {
+      if (result.done && !result.error && settingsDraft) {
+        savedSettings = { ...settingsDraft };
+        settingsSavedAt = acknowledgement.at || current?.at || 0;
+      }
+      settingsStatus = result.error || (result.done ? 'Saved on this PC.' : 'The settings save was incomplete.');
+      return true;
+    }
     if (operation === 5) {
       queueStatus = result.error || (result.done ? '' : 'Could not confirm. Check WoW before retrying.');
       if (result.done && !result.error) {
@@ -280,12 +415,14 @@
       button.appendChild(img);
     }
     const label = document.createElement('span'); label.textContent = text;
-    button.appendChild(label); button.addEventListener('click', onClick);
+    button.appendChild(label);
+    if (options.homeHold) bindHomeHold(button, onClick);
+    else button.onclick = onClick;
     return button;
   }
 
   function textScale() {
-    const percent = Number(display?.textScale ?? $('deck').dataset.textScale ?? book.textScale);
+    const percent = Number(display?.textScale ?? $('deck').dataset.textScale ?? savedSettings?.textScale ?? book.textScale);
     return Number.isFinite(percent) ? Math.max(.8, Math.min(1.5, percent / 100)) : 1;
   }
 
@@ -371,6 +508,14 @@
   }
 
   function render() {
+    $('widgetSettings').hidden = !settingsDraft;
+    $('body').hidden = !!settingsDraft;
+    if (settingsDraft) {
+      $('title').textContent = 'SpellBox Settings';
+      for (const id of ['message', 'edit', 'launcherHelp', 'launcherHelpButton']) $(id).hidden = true;
+      renderSettings();
+      return;
+    }
     const all = buttons(), chosen = favorites();
     const byId = new Map(all.map(a => [a.id, a]));
     const category = state(), form = category.startsWith('form:') ? Number(category.slice(5)) : 0;
@@ -391,17 +536,19 @@
     if (liveBar && !bars.includes(barPage)) barPage = bars.find(page => page > barPage) ?? bars[0] ?? 1;
     const cards = [];
     const folder = (id, label = labels[id] || id, icon = null) => cards.push(() => node(label, () => open(id), {
+      homeHold: category === 'home',
       original: id === 'spell' ? spellsArt : null,
       icon: icon || book.folderIcons?.[id], fallback: book.genericFolderIcon,
     }));
     const item = (a, f) => cards.push(() => node(f?.label || a.name, () => editing ? selectAction(a, !onPage(a)) : action(a), {
+      homeHold: category === 'home',
       icon: a.icon, fallback: a.category === 'bar' ? null : book.unknownIcon, checked: editing ? !!onPage(a) : undefined,
       disabled: !!pending || (editing ? !a.favoriteTap : (queueMode ? a.canQueue === false : !inputAllowed() || !a.tap)),
     }));
 
     if (launches.length) {
       for (const choice of launches) cards.push(() => {
-        const tile = node(choice.name, () => launch(choice));
+        const tile = node(choice.name, () => launch(choice), { homeHold: true });
         tile.classList.add('launch-tile');
         tile.dataset.edition = ['retail', 'classic', 'forever'].includes(choice.edition) ? choice.edition : 'retail';
         const icon = document.createElement('span');
@@ -458,14 +605,19 @@
       for (const a of available.sort((a, b) => Number(b.formExit) - Number(a.formExit))) item(a);
     }
 
+    const showHelp = category === 'home' && !cards.length && expires();
+    if (showHelp) cards.push(() => node('Launcher setup', () => { helpOpen = !helpOpen; render(); }, { homeHold: true }));
+    $('launcherHelpButton').hidden = !launches.length;
+    $('launcherHelpButton').setAttribute('aria-expanded', String(helpOpen));
+    $('launcherHelp').hidden = !(showHelp || launches.length) || !helpOpen;
     $('title').textContent = launches.length ? 'Launch WoW' :
       (form ? formLabel(form) : (menu?.name || custom || (category === 'journey' ? 'Adventure' : labels[category]) || 'SpellBox'));
-    $('deck').dataset.rail = (display?.rail || book.railSide) === 'left' ? 'left' : 'right';
+    $('deck').dataset.rail = (display?.rail || savedSettings?.railSide || book.railSide) === 'left' ? 'left' : 'right';
     $('deck').style.setProperty('--text-scale', textScale());
     $('character').textContent = [book.character, book.className, book.level > 0 ? `Lv. ${book.level}` : ''].filter(Boolean).join(' · ');
     $('message').textContent = launches.length ? launchMessage :
       (display?.input === false && all.length ? 'Game input is off in widget settings.' :
-        book.status || (book.launchers ? 'WoW is not running.' : '') || (book.unavailable > 0 ? `${book.unavailable} actions could not be synced.` : ''));
+        book.status || (book.gameRunning === false || book.launchers ? 'WoW isn’t running. Start WoW to use SpellBox.' : '') || (book.unavailable > 0 ? `${book.unavailable} actions could not be synced.` : ''));
     $('message').hidden = !$('message').textContent;
     $('edit').hidden = !page;
     $('edit').disabled = !!pending || !inputAllowed();
@@ -515,6 +667,9 @@
     const editChanged = acknowledge(value);
     current = value?.[key] || null;
     const next = expires() ? current.data || {} : { status: offline };
+    if (savedSettings && (current?.at > settingsSavedAt ||
+        ['textScale', 'railSide', 'gameIcons', 'showLaunchers'].every(key => savedSettings[key] === next[key])))
+      savedSettings = null;
     const launchResult = value?.['phonebox-wow-launch'];
     const launchChanged = !!launchResult?.at && launchResult.at !== launchResultAt;
     if (launchChanged) {
@@ -525,7 +680,7 @@
       launchUntil = performance.now() + Math.min(10_000, next.launchCooldownUntil - current.at);
     }
     launchSnapshotAt = current?.at || 0;
-    const imageKeys = next.gameIcons && display?.icons !== false && $('deck').dataset.gameIcons !== 'off' ?
+    const imageKeys = (savedSettings?.gameIcons ?? next.gameIcons) && display?.icons !== false && $('deck').dataset.gameIcons !== 'off' ?
       Object.keys(value || {}).filter(name => /^phonebox-wow-icons-\d+$/.test(name)).sort() : [];
     const version = imageKeys.map(name => `${name}:${value[name]?.at}`).join(';');
     const imagesChanged = version !== artworkVersion;
@@ -535,6 +690,9 @@
     }
     if (!imagesChanged && !editChanged && !launchChanged && JSON.stringify(next) === JSON.stringify(book)) return;
     const previousForm = formState(book);
+    if (!pending && (!expires() || (next.gameRunning === false && book.gameRunning !== false))) {
+      resetEditor(); queue = []; queueNumber = 1; queueMode = false; queueStatus = ''; route = ['home']; index = 0;
+    }
     book = next;
     if (editing && !pending && book.inputEnabled === false) resetEditor();
     if (book.character && book.character !== lastCharacter) {
@@ -556,6 +714,26 @@
     }
     render();
   }
+
+  function moveSettings(step) {
+    settingsTab = (settingsTab + step + settingsTabs.length) % settingsTabs.length;
+    renderSettings();
+  }
+  $('launcherHelpButton').onclick = () => { helpOpen = !helpOpen; render(); };
+  $('settingsPrev').onclick = () => moveSettings(-1);
+  $('settingsNext').onclick = () => moveSettings(1);
+  $('fontScale').oninput = () => {
+    settingsDraft.textScale = Number($('fontScale').value);
+    renderSettings();
+  };
+  $('useGameIcons').onchange = () => { settingsDraft.gameIcons = $('useGameIcons').checked; };
+  $('navigationSide').onchange = () => { settingsDraft.railSide = $('navigationSide').value; };
+  $('showLaunchers').onchange = () => { settingsDraft.showLaunchers = $('showLaunchers').checked; };
+  $('saveWidgetSettings').onclick = () => {
+    const { textScale, railSide, gameIcons, showLaunchers } = settingsDraft;
+    request(saveSettingsOperation, 0, [textScale, railSide === 'left' ? 1 : 0, Number(gameIcons) | (showLaunchers ? 2 : 0)]);
+  };
+  $('closeWidgetSettings').onclick = () => { settingsDraft = null; render(); };
 
   $('home').onclick = goHome; $('back').onclick = back;
   $('edit').onclick = () => {

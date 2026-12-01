@@ -4,7 +4,28 @@
 
 Use Windows 11 x64 with the official PhoneBox 0.10.4 Windows agent and matching panel release. Install the WoW add-on in **WoW Forever 1.60.1** through CurseForge or extract its `PhoneBoxSpellbook` folder into that client's `Interface/AddOns`. Open official PhoneBox, extract the SpellBox Windows ZIP, and run **Install-SpellBox.cmd**. Setup opens the connector on this PC and starts it at sign-in. Use `-NoStartup` when running the installer from a terminal to skip both automatic starts. The installer is per-user and includes the Windows .NET runtime.
 
-Pair the panel in official PhoneBox. In Windows Start, open **SpellBox Settings**, choose whether to allow game input, enter optional game launchers, and select **Save settings**. Local Steam desktop shortcuts with a `.url` extension and Windows `.exe` targets are supported. Enter custom launcher targets yourself. Open **Custom client options** to choose the included launcher artwork, add your own authorized artwork or set extra arguments. Retail and Classic presets offer launch buttons. Action export support is limited to Forever.
+Pair the panel in official PhoneBox. In Windows Start, open **SpellBox Settings** to choose whether the paired panel can send game keys or edit action menus.
+
+### Optional game launchers
+
+At the end of interactive setup, choose **S** to open **SpellBox Settings**, **E** to edit the local launcher file or Enter to skip. You can also open **SpellBox Settings → Launchers** later. The Retail, Classic and WoW Forever presets have artwork and start with blank paths. Enter the path to the Windows `.exe` or Steam desktop `.url` shortcut you already use. A blank or missing target leaves that tile hidden.
+
+For a custom server, select **Add a custom launcher**. Enter its name, executable and, if different from WoW, the game process name. **Custom client options** also has optional arguments and PNG/JPEG backgrounds and icons. Pick an image or enter its absolute local path. Supply only artwork you have permission to use. The companion only checks the paths you enter, and the paths stay on the PC. Launcher presets can open other clients. In-game action exports are supported on WoW Forever 1.60.1.
+
+If you prefer a text editor, use `%LOCALAPPDATA%\SpellBox\data\launchers.json`. The installer copies the example there when you choose **E** for the first time. Fill in the preset paths you want or add an object like this to the same array. Double backslashes in JSON paths.
+
+```json
+{
+  "name": "Custom server",
+  "edition": "classic",
+  "path": "D:\\Games\\CustomWow\\Client.exe",
+  "gameProcess": "CustomWow",
+  "coverPath": "D:\\Artwork\\cover.jpg",
+  "iconPath": "D:\\Artwork\\icon.png"
+}
+```
+
+When no launcher is configured, the widget explains how to start WoW and shows **Launcher setup** instructions. Configured tiles share a ten-second launch cooldown.
 
 WoW initializes the add-on after you log in or use `/reload`. Refresh saved action data with `/reload` outside combat after changing bindings, items or action bars. `/pbspells` requests an export and reload. Bring WoW to the foreground before tapping a game action.
 
@@ -19,7 +40,9 @@ With the Windows agent running, open its local editor at `http://127.0.0.1:8765`
 
 ## Widget appearance
 
-Open **SpellBox Settings → Widget appearance**. Turn on **Show game icon images** to display authorized local images or leave it off to use text and symbols. Place PNG or JPEG images in `%LOCALAPPDATA%\SpellBox\data\icons` keyed by the WoW texture ID, for example `texture-132320.png`. SpellBox fits the images into matching square frames. Game artwork and icons belong to Blizzard Entertainment or their respective rights holders.
+Press and hold a SpellBox home button until **SpellBox Settings** opens. Use the arrows to cycle through **Appearance**, **Navigation** and **Launchers**. Text size previews a heading, an action tile and a status line using the current orientation. Select **Save** to store the settings on the Windows PC, or **Cancel** to discard unsaved changes. The PC shares its saved preferences with its paired panels. The Windows settings page also offers appearance controls.
+
+Turn on **Show game icon images** to display authorized local images or leave it off to use text and symbols. Place PNG or JPEG images in `%LOCALAPPDATA%\SpellBox\data\icons` keyed by the WoW texture ID, for example `texture-132320.png`. SpellBox fits the images into matching square frames. Game artwork and icons belong to Blizzard Entertainment or their respective rights holders.
 
 Set **Text size** between **80% and 150%**, or select **Reset text size** for the default. To override either setting just for a tile, edit that tile in PhoneBox's **Custom HTML** inspector. On the element with `id="deck"`, use `data-text-scale="125"` to set that tile's scale or `data-game-icons="off"` to hide images there.
 

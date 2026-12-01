@@ -35,14 +35,16 @@ async function publish(overrides) {
     const errors = [];
     standalone.on('pageerror', error => errors.push(error));
     await standalone.setContent(await readFile(path.join(__dirname, '../src/widget.html'), 'utf8'));
-    await standalone.getByText('Start the SpellBox Windows companion.').waitFor();
+    await standalone.getByText('SpellBox companion isn’t connected. Open SpellBox on your PC.').waitFor();
     assert.deepEqual(errors, []);
     await standalone.close();
     const page = await browser.newPage({ viewport: { width: 780, height: 360 } });
     page.setDefaultTimeout(8000);
     const dispatched = [];
+    let settingsSave = false;
     await page.route('**/api/run/phonebox-wow-action?*', async route => {
       const value = Number(new URL(route.request().url()).searchParams.get('value'));
+      if (value < 0 && settingsSave) return route.continue();
       if (value > 0) dispatched.push(value);
       await route.fulfill({ json: { ok: true } }); // the live game receives no input from this test
     });
@@ -102,6 +104,41 @@ async function publish(overrides) {
       };
     });
     await sendArt(sampleArt);
+    if (!native) {
+      const fontSize = () => frame.locator('#fontExample .action').evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+      for (const name of ['Spells', 'Adventure']) {
+        await button(name).click({ delay: 750 });
+        await frame.getByRole('region', { name: 'SpellBox settings' }).waitFor();
+        assert.equal(await button(name).isVisible(), false, 'Holding a tile opens settings without activating it');
+        const scale = frame.getByRole('slider', { name: 'Text size', exact: false });
+        const initial = await fontSize();
+        await scale.fill('140');
+        assert(await fontSize() > initial, 'The action preview grows as the slider moves');
+        await button('Next settings tab').click();
+        await frame.getByRole('combobox', { name: 'Navigation side' }).waitFor();
+        await button('Next settings tab').click();
+        await frame.getByText('Show configured launcher tiles').waitFor();
+        await button('Next settings tab').click();
+        await scale.waitFor();
+        if (name === 'Adventure') {
+          settingsSave = true;
+          await button('Save').click();
+          await frame.getByText('Saved on this PC.').waitFor();
+          settingsSave = false;
+        }
+        await button('Cancel').click();
+        await button(name).waitFor();
+        const actual = await frame.locator('#deck').evaluate(node => node.style.getPropertyValue('--text-scale'));
+        assert.equal(actual, name === 'Adventure' ? '1.4' : '1');
+      }
+      await publish({ character: null, buttons: [], status: 'WoW isn’t running. Start WoW to use SpellBox.',
+        gameRunning: false, textScale: 140 });
+      await frame.getByText('WoW isn’t running. Start WoW to use SpellBox.').waitFor();
+      await button('Launcher setup').click();
+      await frame.locator('#launcherHelp').waitFor();
+      await publish({ stealth: false, buttons: rogueButtons, textScale: 140 });
+      await button('Adventure').waitFor();
+    }
     const adventureIcon = button('Adventure').locator('img');
     await adventureIcon.waitFor({ state: 'visible' });
     assert((await adventureIcon.getAttribute('src')).startsWith('data:image/png;base64,'));
@@ -119,7 +156,7 @@ async function publish(overrides) {
     await button('Adventure').click();
     await button('Home').waitFor();
     await button('Back').waitFor();
-    const first = await frame.locator('.action').first().boundingBox();
+    const first = await frame.locator('#cards .action').first().boundingBox();
     const container = await frame.locator('#cards').boundingBox();
     assert(first && container && first.height > container.height * .85, 'A single row fills the widget height');
     await button('Pet Journal').click();

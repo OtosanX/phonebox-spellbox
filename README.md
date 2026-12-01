@@ -14,7 +14,7 @@ SpellBox turns an editable PhoneBox tile into a touchscreen deck for **WoW Forev
 3. Install the **SpellBox (A PhoneBox Add-on)** Beta file in the existing [PhoneBox Spellbook CurseForge project](https://www.curseforge.com/wow/addons/phonebox-spellbook). Alternatively extract the WoW Forever ZIP from GitHub into `Interface/AddOns`, keeping the `PhoneBoxSpellbook` folder name.
 4. Open **SpellBox Settings** from Windows Start. Enable game input if you want to send keys to WoW or edit action menus from a paired panel. Launcher targets and icons are optional. Start WoW, log into a character and run `/reload` outside combat after changing game actions. Bring WoW to the foreground when using the deck.
 
-**Widget appearance** in SpellBox Settings controls the optional game images, overall text size, and navigation side. Photos and icons use matching square frames. In portrait, a page with only a few actions uses compact tiles.
+Hold a home button to open SpellBox Settings on the panel. Preview text size, choose optional game images and the navigation side, and show or hide configured launcher tiles. Save stores these options on the companion PC. Photos and icons use matching square frames. In portrait, a page with only a few actions uses compact tiles.
 
 The **Windows connector** reads the local WoW export and sends widget updates to PhoneBox. The **WoW add-on** exports action details and registers bindings. The **Custom HTML tile** appears in the official **Pages** editor, where you can resize it and adjust the two orientations. For the most room use the full **12 × 6** landscape page and let PhoneBox generate the initial upright layout.
 

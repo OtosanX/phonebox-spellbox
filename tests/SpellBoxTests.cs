@@ -123,6 +123,39 @@ public sealed class SpellBoxTests
     }
 
     [Fact]
+    public void WidgetSettingsUpdateOnlyDisplayPreferences()
+    {
+        var original = new DeckOptions(Menus: [new DeckMenu(100, 1, "Camping")]);
+        var changed = Deck.ApplyWidgetSettings(original, [7, Deck.SaveWidgetSettings, 0, 0, 145, 1, 1]);
+        Assert.Equal(145, changed.TextScale);
+        Assert.Equal("left", changed.RailSide);
+        Assert.True(changed.UseGameIcons);
+        Assert.False(changed.ShowLaunchers);
+        Assert.Same(original.Menus, changed.Menus);
+        Assert.Throws<ArgumentException>(() => Deck.ApplyWidgetSettings(original, [7, Deck.SaveWidgetSettings, 0, 0, 151, 1, 1]));
+        Assert.Throws<ArgumentException>(() => Deck.ApplyWidgetSettings(original, [7, Deck.SaveWidgetSettings, 0, 1, 100, 1, 1]));
+    }
+
+    [Fact]
+    public void LauncherArtworkFileStaysOnThePc()
+    {
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid() + ".png");
+        try
+        {
+            using var source = new System.Drawing.Bitmap(40, 40);
+            source.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+            var entry = new GameLauncher("Custom", @"C:\Games\Wow.exe", CoverPath: path, IconPath: path);
+            Assert.True(GameLaunchers.Valid(entry));
+            Assert.False(GameLaunchers.Valid(entry with { CoverPath = "relative.png" }));
+            var tile = Assert.Single(GameLaunchers.Tiles([entry]));
+            Assert.StartsWith("data:image/jpeg;base64,", tile.Cover);
+            Assert.StartsWith("data:image/jpeg;base64,", tile.Icon);
+            Assert.DoesNotContain(System.IO.Path.GetFileName(path), Deck.Snapshot(null, null, false, null, null, launchers: [tile]));
+        }
+        finally { System.IO.File.Delete(path); }
+    }
+
+    [Fact]
     public void SavedSteamShortcutShowsAsATileWithoutOpeningTheFile()
     {
         var entries = GameLaunchers.Parse("""

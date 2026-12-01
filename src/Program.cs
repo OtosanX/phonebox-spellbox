@@ -80,19 +80,19 @@ try
             if (tap > 0 && GameLaunchers.IsTap(tap))
             {
                 if (!state.Launch) return 1;
-                var launchers = GameLaunchers.Read(state.NativeLaunch ? await client.LauncherSettings() : null);
+                var launchers = GameLaunchers.Available(state.NativeLaunch ? await client.LauncherSettings() : null);
                 var error = GameLaunchers.Start(tap, launchers);
                 var remaining = GameLaunchers.Remaining();
                 await client.Publish(JsonSerializer.Serialize(new { error, remaining }, Deck.Json),
                     CancellationToken.None, "phonebox-wow-launch", 15);
                 return error is null ? 0 : 1;
             }
-            if (!state.Input) return 1;
             if (tap < 0)
             {
-                await MenuPackets.Receive(tap, client);
-                return 0;
+                if (!state.Active) return 1;
+                return await MenuPackets.Receive(tap, client, state.Input) ? 0 : 1;
             }
+            if (!state.Input) return 1;
             var (book, _) = WowSpellbook.Read();
             if (book is null) return 1;
             var actions = Deck.Actions(book);
@@ -142,16 +142,16 @@ static async Task Watch(PhoneBoxClient client, CancellationToken ct)
             var (book, status) = WowSpellbook.Read();
             var window = book is null ? 0 : GameInput.FocusedWindow(book.ProcessId);
             var currentOptions = state.Icons is bool artwork ? (options ?? new DeckOptions()) with { UseGameIcons = artwork } : options;
-            var configured = state.Launch ? GameLaunchers.Read(state.NativeLaunch ? await client.LauncherSettings(ct) : null) : [];
-            if (book is null && state.NativeLaunch && configured.Length == 0)
-                status = "Add a launcher in the Windows SpellBox widget settings.";
+            var configured = state.Launch ? GameLaunchers.Available(state.NativeLaunch ? await client.LauncherSettings(ct) : null) : [];
+            var running = book is not null || GameLaunchers.Running(configured);
+            if (!running) status = "WoW isn’t running. Start WoW to use SpellBox.";
             var remaining = configured.Length > 0 ? GameLaunchers.Remaining() : 0;
-            var launchers = configured.Length > 0 && (remaining > 0 || !GameLaunchers.Running(configured))
+            var launchers = configured.Length > 0 && (remaining > 0 || !running)
                 ? GameLaunchers.Tiles(configured) : null;
             var until = remaining > 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + remaining : 0;
             var form = WowStealth.Read(window);
             var snapshot = Deck.Snapshot(book, status, window != 0, form.Stealth, currentOptions, state.Input, launchers, until,
-                book is null ? null : Deck.ActiveForm(book, form));
+                book is null ? null : Deck.ActiveForm(book, form), running, configured.Length > 0);
             if (currentOptions?.UseGameIcons == true || snapshot != sent) icons.Refresh(snapshot, ct);
             if (snapshot != sent || since.ElapsedMilliseconds - last >= 10_000)
             {

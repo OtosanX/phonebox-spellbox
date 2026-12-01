@@ -6,6 +6,7 @@ param(
     [switch] $RefreshWidget,
     [switch] $NoStartup,
     [switch] $StartAtSignIn,
+    [switch] $OfferLauncherSetup,
     [switch] $Uninstall
 )
 $ErrorActionPreference = 'Stop'
@@ -141,4 +142,18 @@ if ($register) {
 }
 if ($startup -or $wasRunning) { Start-Process -FilePath $exe -ArgumentList "watch --port $Port" -WindowStyle Hidden }
 Write-Host 'SpellBox is installed. Use Pages > Layout in PhoneBox to move and resize it.'
-Write-Host 'Open SpellBox Settings from Start to configure launchers, game input and local icons.'
+if ($OfferLauncherSetup) {
+    $choice = Read-Host 'Optional WoW launchers. Enter S to open Setup, E to edit the local file, or press Enter to skip'
+    switch ($choice.Trim().ToLowerInvariant()) {
+        's' { Start-Process -FilePath $exe -ArgumentList "settings --port $Port" -WindowStyle Hidden }
+        'e' {
+            $localLaunchers = Join-Path $data 'launchers.json'
+            if (!(Test-Path -LiteralPath $localLaunchers)) {
+                $template = Join-Path $PSScriptRoot 'launchers.example.json'
+                [IO.File]::Copy($template, $localLaunchers, $false)
+            }
+            Start-Process -FilePath 'notepad.exe' -ArgumentList ('"' + $localLaunchers + '"')
+        }
+    }
+}
+Write-Host 'Open SpellBox Settings from Start to configure launchers or enable game input.'

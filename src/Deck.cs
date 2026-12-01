@@ -9,10 +9,12 @@ internal sealed record DeckButton(string Id, string Name, string Category, int I
     long Tap, long FavoriteTap, string Shortcut, int BarPage = 0, bool RequiresForm = false);
 internal sealed record Favorite(string Id, string? Label = null, string? Folder = null);
 internal sealed record DeckOptions(Favorite[]? Favorites = null, bool UseGameIcons = false, string? RailSide = null,
-    DeckMenu[]? Menus = null, MenuPlacement[]? Placements = null, int NextMenuId = MenuEditor.FirstMenu, int TextScale = 100);
+    DeckMenu[]? Menus = null, MenuPlacement[]? Placements = null, int NextMenuId = MenuEditor.FirstMenu, int TextScale = 100,
+    bool ShowLaunchers = true);
 
 internal static class Deck
 {
+    internal const byte SaveWidgetSettings = 6;
     internal const string ShortcutId = "phonebox-wow-action";
     internal const string PushKey = "phonebox-wow";
     internal const long MaxTap = 999_999_999_999L;
@@ -81,14 +83,31 @@ internal static class Deck
     internal static int? ActiveForm(WowSpellList book, WowFormState state) =>
         book.ClassId == "DRUID" && state.Stealth == true && state.Form is null or 30 ? 1 : state.Form;
 
+    internal static DeckOptions ApplyWidgetSettings(DeckOptions options, byte[] request)
+    {
+        if (request is not [7, SaveWidgetSettings, 0, 0, >= 80 and <= 150, <= 1, <= 3])
+            throw new ArgumentException("Invalid widget settings.");
+        return options with
+        {
+            TextScale = request[4],
+            RailSide = request[5] == 1 ? "left" : "right",
+            UseGameIcons = (request[6] & 1) != 0,
+            ShowLaunchers = (request[6] & 2) != 0,
+        };
+    }
+
     internal static string Snapshot(WowSpellList? book, string? status, bool focused, bool? stealth, DeckOptions? options,
-        bool inputEnabled = true, LaunchTile[]? launchers = null, long launchCooldownUntil = 0, int? activeForm = null)
+        bool inputEnabled = true, LaunchTile[]? launchers = null, long launchCooldownUntil = 0, int? activeForm = null,
+        bool gameRunning = false, bool hasLaunchers = false)
     {
         var textScale = Math.Clamp(options?.TextScale ?? 100, 80, 150);
-        if (launchers is { Length: > 0 }) return JsonSerializer.Serialize(new { launchers, launchCooldownUntil, textScale }, Json);
-        if (book is null) return JsonSerializer.Serialize(new { status, textScale }, Json);
-        var actions = Actions(book);
         var gameIcons = options?.UseGameIcons == true;
+        var railSide = options?.RailSide == "left" ? "left" : "right";
+        var showLaunchers = options?.ShowLaunchers != false;
+        if (launchers is { Length: > 0 } || book is null)
+            return JsonSerializer.Serialize(new { status, launchers, launchCooldownUntil, textScale, gameIcons,
+                railSide, showLaunchers, inputEnabled, gameRunning, hasLaunchers }, Json);
+        var actions = Actions(book);
         var entries = actions.Select(a => new
         {
             a.Id, a.Name, a.Category, a.Forms, a.RequiresForm, a.OpensForm, a.FormExit, a.FavoriteTap, a.BarPage, canQueue = a.Tap > 0,
@@ -110,7 +129,7 @@ internal static class Deck
             folderIcons = gameIcons ? Artwork.Folders : null,
             genericFolderIcon = gameIcons ? Artwork.Folder : null,
             unknownIcon = gameIcons ? Artwork.Unknown : null,
-            railSide = options?.RailSide == "left" ? "left" : "right",
+            railSide, showLaunchers, hasLaunchers, gameRunning = true,
             pages = MenuEditor.Pages,
             menus = options?.Menus ?? [],
             placements = MenuEditor.VisiblePlacements(options, actions),

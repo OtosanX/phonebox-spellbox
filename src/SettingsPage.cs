@@ -80,7 +80,7 @@ internal static class SettingsPage
             var values = await JsonSerializer.DeserializeAsync<Values>(request.InputStream, Deck.Json, ct);
             if (values?.Launchers is not { Length: <= GameLaunchers.MaxLaunchers } ||
                 !values.Launchers.All(GameLaunchers.Valid) || values.Launchers.Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != values.Launchers.Length)
-                throw new ArgumentException("Use unique names and absolute Windows .exe paths or Steam .url shortcuts.");
+                throw new ArgumentException("Use unique names, absolute Windows .exe paths or Steam .url shortcuts, and local PNG or JPEG artwork paths.");
 
             var destination = GameLaunchers.ConfigPath;
             var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -136,7 +136,9 @@ internal static class SettingsPage
         <button type="button" id="reset-scale">Reset text size</button>
         <label>Navigation side<select id="rail"><option value="right">Right</option><option value="left">Left</option></select></label>
         </fieldset>
-        <details open><summary>Launchers</summary><p>Leave a path blank to hide that launcher. Enter the executable or a Steam desktop shortcut yourself.</p>
+        <details open><summary>Launchers</summary>
+        <p>Leave a path blank to hide that tile. Enter the executable or Steam desktop shortcut you already use. SpellBox only checks the paths you enter.</p>
+        <p>For a custom server, select <b>Add a custom launcher</b> and enter its executable and optional game process name. Launching another client does not add in-game support for it.</p>
         <div id="entries"></div><button type="button" id="add">Add a custom launcher</button></details>
         <button type="submit">Save settings</button></form><p id="status" role="status">Loading…</p>
         <template><fieldset><legend></legend><label>Name<input name="name" maxlength="60"></label>
@@ -146,6 +148,8 @@ internal static class SettingsPage
         <label>Included artwork<select name="edition"><option value="retail">Retail</option><option value="classic">Classic</option><option value="forever">Forever</option></select></label>
         <label>Custom background<input name="cover" type="file" accept="image/png,image/jpeg"></label>
         <label>Custom icon<input name="icon" type="file" accept="image/png,image/jpeg"></label>
+        <label>Or enter a local background path<input name="coverPath" maxlength="512"></label>
+        <label>Or enter a local icon path<input name="iconPath" maxlength="512"></label>
         <button type="button" data-reset-art>Use included artwork</button>
         </details><button type="button">Remove launcher</button></fieldset></template>
         <script nonce="spellbox-settings">
@@ -182,7 +186,7 @@ internal static class SettingsPage
           const row = $('template').content.firstElementChild.cloneNode(true);
           const field = name => row.querySelector('[name="' + name + '"]');
           row.querySelector('legend').textContent = item.name || 'Custom launcher';
-          for (const name of ['name','path','gameProcess']) field(name).value = item[name] || '';
+          for (const name of ['name','path','gameProcess','coverPath','iconPath']) field(name).value = item[name] || '';
           field('edition').value = item.edition || 'retail';
           field('args').value = (item.arguments || []).join('\n');
           for (const [name, width, height, max] of [['cover',80,45,2600],['icon',28,28,1100]]) {
@@ -190,17 +194,19 @@ internal static class SettingsPage
               if (!field(name).files.length) return;
               const file = field(name).files[0];
               busy.add(field(name));
-              try { item[name] = await artwork(file, width, height, max); status.textContent = 'Artwork ready to save.'; }
+              try { item[name] = await artwork(file, width, height, max); field(name + 'Path').value = ''; status.textContent = 'Artwork ready to save.'; }
               catch (error) { status.textContent = error.message; field(name).value = ''; }
               finally { busy.delete(field(name)); }
             };
           }
           row.querySelector('[data-reset-art]').onclick = () => {
-            for (const name of ['cover','icon']) { delete item[name]; field(name).value = ''; }
+            for (const name of ['cover','icon']) { delete item[name]; field(name).value = ''; field(name + 'Path').value = ''; }
           };
           row.querySelector('fieldset > button').onclick = () => { rows.delete(row); row.remove(); };
-          rows.set(row, () => ({...item,name:field('name').value.trim(),path:field('path').value.trim(),
+          rows.set(row, () => ({...item,name:field('name').value.trim(),path:field('path').value.trim().replace(/^"(.*)"$/, '$1'),
             gameProcess:field('gameProcess').value.trim(),edition:field('edition').value,
+            coverPath:field('coverPath').value.trim().replace(/^"(.*)"$/, '$1') || null,
+            iconPath:field('iconPath').value.trim().replace(/^"(.*)"$/, '$1') || null,
             arguments:field('args').value.split('\n').filter(Boolean)}));
           $('#entries').append(row);
         }

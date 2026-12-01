@@ -27,7 +27,7 @@ $sourceFiles = @(
     'src/LocalFiles.cs', 'src/MenuEditor.cs', 'src/MenuPackets.cs', $project, 'src/PhoneBoxClient.cs', 'src/Preferences.cs',
     'src/Program.cs', 'src/SettingsPage.cs', 'src/WowSpellbook.cs', 'src/WowStealth.cs', 'src/launcher-art.css', 'src/spells-folder.jpg', 'src/widget.html',
     'tests/SpellBox.Tests.csproj', 'tests/SpellBoxTests.cs', 'tests/Test-StockPhoneBox.ps1', 'tests/stock-panel.cjs',
-    'installer/Install-SpellBox.cmd', 'installer/Install-SpellBox.ps1', 'tools/Build-Beta.ps1',
+    'installer/Install-SpellBox.cmd', 'installer/Install-SpellBox.ps1', 'installer/launchers.example.json', 'tools/Build-Beta.ps1',
     "$addon/Bindings.xml", "$addon/FormData.lua", "$addon/PhoneBoxSpellbook.lua", "$addon/$toc"
 )
 
@@ -92,7 +92,7 @@ try {
     if ($LASTEXITCODE) { throw 'SpellBox publish failed.' }
 
     Copy-Item -LiteralPath (Join-Path $publish 'SpellBox.exe') -Destination $windows
-    foreach ($name in 'Install-SpellBox.cmd','Install-SpellBox.ps1') {
+    foreach ($name in 'Install-SpellBox.cmd','Install-SpellBox.ps1','launchers.example.json') {
         Copy-Item -LiteralPath (Join-Path $stage "installer/$name") -Destination $windows
     }
     foreach ($name in 'README.md','PRIVACY.md','LICENSE','THIRD-PARTY-NOTICES.md','deck.example.json','src/Cinzel-OFL.txt','docs/Install.md') {
@@ -131,7 +131,7 @@ try {
     Copy-Files (Join-Path $stage 'wow') $wow $addonFiles
     Copy-Item -LiteralPath (Join-Path $stage 'LICENSE') -Destination (Join-Path $wow 'PhoneBoxSpellbook/LICENSE')
     $addonFiles += 'PhoneBoxSpellbook/LICENSE'
-    $windowsFiles = @('SpellBox.exe','Install-SpellBox.cmd','Install-SpellBox.ps1','README.md','PRIVACY.md','LICENSE','THIRD-PARTY-NOTICES.md','deck.example.json','Cinzel-OFL.txt','Install.md') + $runtimeNotices
+    $windowsFiles = @('SpellBox.exe','Install-SpellBox.cmd','Install-SpellBox.ps1','launchers.example.json','README.md','PRIVACY.md','LICENSE','THIRD-PARTY-NOTICES.md','deck.example.json','Cinzel-OFL.txt','Install.md') + $runtimeNotices
     $hashes = @(
         New-VerifiedZip $wow $addonFiles "SpellBox-WoW-Forever-$version.zip"
         New-VerifiedZip $windows $windowsFiles "SpellBox-Windows-x64-$version.zip"

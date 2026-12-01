@@ -53,7 +53,7 @@ internal static partial class WowSpellbook
 
     internal static (WowSpellList? Book, string? Error) Read()
     {
-        const string sync = "Log into WoW Forever and type /reload outside combat to sync your spellbook.";
+        const string sync = "Waiting for in-game data. Log into a WoW Forever character. If it doesn’t sync, run /reload outside combat.";
         if (!OperatingSystem.IsWindows()) return (null, sync);
         var games = Process.GetProcessesByName("Wow");
         try
