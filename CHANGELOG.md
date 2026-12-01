@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.25-beta.6
+
+- Clarify what enabling WoW controls and SpellBox menu editing allows, and explain how temporary bindings interact with saved WoW keybinds.
+- Move the WoW icon opt-in to Windows settings. Keep live font and icon size previews in the widget.
+- Keep the existing in-game export format and saved binding names.
+
 ## 1.2.25-beta.5
 
 - Fix launch tiles disappearing when game icons are enabled and WoW is closed.

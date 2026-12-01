@@ -18,13 +18,12 @@ SpellBox sends character and action display information to the local PhoneBox ag
 
 **Beta file changelog**
 
-- Fixes a Windows companion crash that could hide launch tiles when game icons were enabled and WoW was closed.
-- Adds live text and icon sizing in the widget. Press and hold a home tile to open Settings.
-- Adds a single Windows setup window. Extract the Windows package and double-click `SpellBox.exe`. Launcher setup is optional.
+- Clarifies the Windows permission for triggering WoW actions and editing SpellBox menus from a paired panel. The setup explains temporary bindings and how to handle conflicts.
+- Moves the optional WoW icon toggle to Windows settings. Live font and icon size previews remain in the widget.
 - The matching WoW Forever 1.60.1 package keeps the existing add-on folder, export format, and saved binding names.
 
 **Upload and artwork**
 
-Upload `SpellBox-WoW-Forever-1.2.25-beta.5.zip` under **Files** and compare its SHA-256 with the GitHub asset. Mark it **Beta**. Link the standalone source and [issue tracker](https://github.com/OtosanX/phonebox-spellbox/issues). Keep the required connector described and link to its source and releases. If moderation requests details about the companion, provide its source, local data flow and separate Windows installation. The author portal can confirm final moderation and flavor options. [CurseForge submission and moderation guides](https://support.curseforge.com/support/solutions/articles/9000197241)
+Upload `SpellBox-WoW-Forever-1.2.25-beta.6.zip` under **Files** and compare its SHA-256 with the GitHub asset. Mark it **Beta**. Link the standalone source and [issue tracker](https://github.com/OtosanX/phonebox-spellbox/issues). Keep the required connector described and link to its source and releases. If moderation requests details about the companion, provide its source, local data flow and separate Windows installation. The author portal can confirm final moderation and flavor options. [CurseForge submission and moderation guides](https://support.curseforge.com/support/solutions/articles/9000197241)
 
 An optional manual workflow can stage the exact checksummed GitHub ZIP for moderation. Before enabling it, configure required approval on the `curseforge-beta` environment, add `CURSEFORGE_TOKEN` as an environment secret, and verify the numeric version ID for **Forever 1.60.1** in the author portal or version API. The workflow requests manual release and leaves the final publication to the project owner. [CurseForge Upload API](https://support.curseforge.com/support/solutions/articles/9000197321)

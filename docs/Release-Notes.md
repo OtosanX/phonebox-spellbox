@@ -1,4 +1,10 @@
-## SpellBox 1.2.25-beta.5
+## SpellBox 1.2.25-beta.6
+
+- Windows settings explain what paired panels can do when WoW controls are enabled and how the add-on uses temporary key combinations. Saved WoW keybinds stay intact.
+- The optional WoW icon toggle is in Windows SpellBox Settings. Hold a home tile on the panel for live font and icon size previews.
+- The matching WoW Forever add-on keeps the existing export format and binding names.
+
+## Changes carried forward from beta 5
 
 - Fix a connector crash when optional game icons are enabled while WoW is closed.
 - Add an in-widget icon-size slider alongside the live text preview.
