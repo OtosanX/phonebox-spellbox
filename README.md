@@ -4,8 +4,8 @@ SpellBox turns an editable PhoneBox tile into a touchscreen deck for **WoW Forev
 
 **Beta · Windows 11 x64 · PhoneBox 0.10.4.** The desktop and panel have been tested in an isolated browser setup using the official 0.10.4 release source. See the [verification log](docs/Verification.md) for the scope of testing.
 
-![SpellBox home in landscape with a fictional character](docs/media/landscape-home.png)
-![SpellBox Rogue stealth menu in portrait](docs/media/portrait-stealth.png)
+![SpellBox Rogue home in landscape](https://raw.githubusercontent.com/OtosanX/phonebox-spellbox/main/docs/media/PhoneBox-Spellbook-Home-Landscape.png)
+![SpellBox Rogue home in portrait](https://raw.githubusercontent.com/OtosanX/phonebox-spellbox/main/docs/media/PhoneBox-Spellbook-Home-Portrait.png)
 
 ## Install
 
@@ -24,8 +24,6 @@ The **Windows connector** reads the local WoW export and sends widget updates to
 - Optional launchers use paths you enter in **SpellBox Settings**. Launcher buttons share a 10-second cooldown. The presets supply labels and original artwork. Game export support is verified separately from launcher presets.
 - Re-run the Windows installer to update the connector. SpellBox retains placement, resized tiles, edited HTML, local launchers and saved action menus. Update PhoneBox and the CurseForge add-on independently. See [installation, repair and removal](docs/Install.md).
 - If actions are absent, check the required WoW version, bring the game to the foreground, and run `/reload` outside combat. See [troubleshooting and compatibility](docs/Install.md#troubleshooting).
-
-![Pet Journal using fixture names on the second page](docs/media/landscape-pet-journal.png)
 
 ## Privacy and credits
 
