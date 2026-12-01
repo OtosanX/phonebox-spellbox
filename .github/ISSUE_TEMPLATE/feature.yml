@@ -1,0 +1,9 @@
+name: Feature request
+description: Suggest an improvement to standalone SpellBox.
+body:
+  - type: textarea
+    id: request
+    attributes:
+      label: What would you like to do in SpellBox?
+    validations:
+      required: true

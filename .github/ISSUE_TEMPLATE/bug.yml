@@ -1,0 +1,16 @@
+name: Bug report
+description: Report an issue with the standalone SpellBox connector, widget or WoW add-on.
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: PhoneBox, Windows connector and WoW add-on versions
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce and expected behavior
+      description: Exclude launcher paths, account data, credentials and SavedVariables.
+    validations:
+      required: true

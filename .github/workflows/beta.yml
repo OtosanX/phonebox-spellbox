@@ -1,0 +1,62 @@
+name: Build SpellBox beta
+on:
+  workflow_dispatch:
+    inputs:
+      prepare_draft:
+        description: Attach the verified packages to a GitHub draft prerelease
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Scan source history
+        shell: pwsh
+        run: |
+          choco install gitleaks -y --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:ChocolateyInstall/bin/gitleaks.exe" git --redact --no-banner .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build, test and verify packages
+        shell: pwsh
+        run: ./tools/Build-Beta.ps1 -OutputDirectory beta-artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpellBox-beta
+          path: beta-artifacts/*
+          if-no-files-found: error
+
+  draft:
+    needs: build
+    if: inputs.prepare_draft
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SpellBox-beta
+          path: beta-artifacts
+      - name: Create draft prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content src/PhoneBox.Wow.csproj -Raw)).Project.PropertyGroup.Version
+          $files = @(Get-ChildItem beta-artifacts -File | ForEach-Object FullName)
+          gh release create "v$version" @files --target $env:GITHUB_SHA --title "SpellBox $version" --draft --prerelease --notes-file docs/Release-Notes.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

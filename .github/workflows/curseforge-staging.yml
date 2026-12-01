@@ -1,0 +1,59 @@
+name: Stage CurseForge beta
+on:
+  workflow_dispatch:
+    inputs:
+      game_version_id:
+        description: CurseForge version ID for Forever 1.60.1
+        type: number
+        required: true
+      approved:
+        description: I approve staging the GitHub beta ZIP for CurseForge moderation
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  stage-beta:
+    if: inputs.approved
+    environment: curseforge-beta
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Stage the verified package without releasing it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          FOREVER_VERSION_ID: ${{ inputs.game_version_id }}
+        shell: pwsh
+        run: |
+          if (!$env:CURSEFORGE_TOKEN) { throw 'Configure the protected CurseForge environment before staging.' }
+          $version = ([xml](Get-Content src/PhoneBox.Wow.csproj -Raw)).Project.PropertyGroup.Version
+          $zip = "SpellBox-WoW-Forever-$version.zip"
+          gh release download "v$version" --pattern $zip --pattern SHA256SUMS.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $record = @(Get-Content SHA256SUMS.txt | Where-Object { ($_ -split '\s+', 2)[1] -eq $zip })
+          if ($record.Count -ne 1 -or (Get-FileHash $zip).Hash -ne ($record[0] -split '\s+')[0]) {
+            throw 'The GitHub release ZIP failed checksum verification.'
+          }
+          $headers = @{ 'X-Api-Token' = $env:CURSEFORGE_TOKEN }
+          $origin = 'https://wow.curseforge.com'
+          $forever = @((Invoke-RestMethod "$origin/api/game/versions" -Headers $headers) |
+            Where-Object { $_.id -eq [int]$env:FOREVER_VERSION_ID -and $_.name -eq '1.60.1' })
+          if ($forever.Count -ne 1) { throw 'The selected CurseForge ID does not resolve to 1.60.1.' }
+          $text = (Get-Content docs/CurseForge.md -Raw) -split '\*\*Beta file changelog\*\*|\*\*Upload and artwork\*\*'
+          $metadata = @{
+            displayName = "SpellBox $version"
+            releaseType = 'beta'
+            changelog = $text[1].Trim()
+            changelogType = 'markdown'
+            gameVersions = @([int]$env:FOREVER_VERSION_ID)
+            isMarkedForManualRelease = $true
+          } | ConvertTo-Json -Compress
+          $response = Invoke-RestMethod "$origin/api/projects/1829639/upload-file" -Method Post -Headers $headers `
+            -Form @{ metadata = $metadata; file = Get-Item -LiteralPath $zip }
+          if (!$response.id) { throw 'CurseForge did not return a staged file ID.' }
+          Write-Output "Staged CurseForge file $($response.id) for manual release."

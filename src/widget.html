@@ -1,0 +1,574 @@
+<style>
+  /* SPELLBOX_LAUNCHER_ART */
+  * { box-sizing: border-box; }
+  body { background: #12131c; color: #f3edf8; font: 14px system-ui, sans-serif; }
+  #deck { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 8px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  header strong, #character { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #character, #message, #pageNumber { color: #c4b6cf; font-size: 12px; }
+  #tools { display: flex; gap: 4px; flex: 0 0 auto; }
+  #message { margin: 0; }
+  #body { display: flex; flex: 1; gap: 6px; min-height: 0; }
+  #cards { flex: 1; min-width: 0; overflow: auto; padding: 2px; }
+  #rows { display: grid; grid-auto-rows: minmax(48px, 1fr); gap: 6px; min-height: 100%; height: 100%; }
+  .row { display: grid; gap: 6px; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+  button { min-width: 0; min-height: 32px; border: 1px solid #554468; background: linear-gradient(160deg, #28203e, #141827); color: #f3edf8; border-radius: 10px; font: inherit; padding: 4px 7px; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #72d4bb; outline-offset: 1px; }
+  button:disabled { opacity: .55; cursor: default; }
+  button[aria-pressed="true"] { color: #a9f4d9; border-color: #72d4bb; }
+  .action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; overflow: hidden; font-size: clamp(11px, 2.6vmin, 18px); }
+  .action > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-align: center; }
+  .action img { flex: 0 1 auto; width: var(--art, 36px); height: var(--art, 36px); min-height: 0; border-radius: 5px; object-fit: contain; }
+  .launch-tile { position: relative; isolation: isolate; border-color: #a4834f; gap: clamp(4px, 2vmin, 15px); padding: 8px;
+    color: #fff0c5; font: 700 clamp(16px, 4.5vmin, 38px)/1.08 Cinzel, Georgia, serif;
+    text-shadow: 0 2px 2px #100a04, 0 0 8px #100a04;
+    background: linear-gradient(0deg, #130a06c9, #130a0620 85%), var(--launch-cover) center / cover, #342436; }
+  .launch-tile[data-edition="retail"] { --launch-cover: radial-gradient(ellipse at 54% 29%, #ffd98b 0%, #d79058 12%, transparent 35%), linear-gradient(150deg, #170f37 14%, #643f65 49%, #d58652 50%, #311e3f 69%, #110c25 70%); }
+  .launch-tile[data-edition="classic"] { --launch-cover: radial-gradient(ellipse at 68% 20%, #f4cc76, transparent 37%), linear-gradient(24deg, #251d19 20%, #746037 21% 35%, #403720 36% 44%, #92784c 45% 54%, #4a3425 55% 58%, #b18550 59%, #3a241b); }
+  .launch-tile[data-edition="forever"] { --launch-cover: radial-gradient(ellipse at 48% 26%, #c4eb91, transparent 37%), linear-gradient(153deg, #13243e 18%, #305b63 39%, #457868 40% 49%, #1b463a 50% 70%, #152e34 71%); }
+  .launch-tile .launch-icon { display: grid; place-items: center; flex-shrink: 0; width: min(48%, var(--launch-icon-size, 80px));
+    aspect-ratio: 1; border: 1px solid #e4c78c; border-radius: 23%; background: radial-gradient(#64523d, #201a1c);
+    box-shadow: 0 3px 14px #120b07a0; font: 700 calc(var(--launch-icon-size, 80px) * .52)/1 Georgia, serif; }
+  .launch-tile .launch-icon[style] { background: var(--launch-icon) center / cover; }
+  .launch-tile > span { position: relative; z-index: 1; }
+  .launch-tile[data-seconds]:disabled { opacity: 1; }
+  .launch-tile[data-seconds]::before, .launch-tile[data-seconds]::after { position: absolute; inset: 0; pointer-events: none; }
+  .launch-tile[data-seconds]::before { content: ''; z-index: 2; background: conic-gradient(rgba(0, 0, 0, .76) var(--launch-progress), transparent 0); }
+  .launch-tile[data-seconds]::after { content: attr(data-seconds); z-index: 3; inset: auto 8px 8px auto; color: #ffe29d; font-size: 22px; text-shadow: 0 1px 3px #000; }
+  #rail { flex: 0 0 clamp(62px, 11vw, 106px); display: flex; flex-direction: column; gap: 4px; justify-content: safe flex-end; overflow: auto; }
+  #nav button { min-height: clamp(43px, 12vmin, 74px); color: #f0d6a1; border-color: #80674a; background: linear-gradient(160deg, #3a2c39, #211b26); }
+  .nav-icon { display: block; font-size: clamp(18px, 5.5vmin, 30px); line-height: 1; }
+  #queuePanel { display: flex; flex: 0 0 auto; flex-direction: column; gap: 4px; }
+  #queue { list-style: none; display: flex; flex-direction: column-reverse; max-height: 92px; overflow: auto; gap: 3px; margin: 0; padding: 0; }
+  #queue li { font-size: 11px; overflow-wrap: anywhere; }
+  .queue-entry { display: block; width: 100%; min-height: 26px; text-align: left; }
+  #nextAction, #queueControls, #pager, #nav { flex-shrink: 0; }
+  #nextAction { min-height: 48px; overflow-wrap: anywhere; text-align: left; border-color: #80674a; }
+  #nextAction span { display: block; color: #f0d6a1; font-size: 11px; }
+  #nextAction strong { font-size: 12px; font-weight: 600; }
+  #nextAction:disabled { opacity: 1; color: #c4b6cf; }
+  #queueControls { display: grid; gap: 4px; }
+  #queueControls button { padding-inline: 3px; font-size: 12px; }
+  #queueStatus { margin: 0; color: #f0d6a1; font-size: 11px; overflow-wrap: anywhere; }
+  #pager, #nav { display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: center; }
+  #pager button { min-height: 46px; font-size: 29px; line-height: 1; color: #f0d6a1; }
+  #deck[data-rail="left"] #rail { order: -1; }
+  #editor { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  #editor select, #nameForm input { background: #191725; border: 1px solid #554468; border-radius: 7px; color: inherit; font: inherit; min-height: 32px; padding: 4px; min-width: 0; }
+  #nameForm { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  #nameForm input { flex: 1 1 120px; }
+  #editorStatus { color: #f0d6a1; font-size: 12px; }
+  #empty { align-self: center; color: #c4b6cf; text-align: center; margin: 0; }
+  [hidden] { display: none !important; }
+  @media (max-width: 420px) {
+    header { flex-wrap: wrap; }
+    #tools { margin-left: auto; }
+    #rail { flex-basis: 57px; }
+  }
+</style>
+<div id="deck">
+  <header><strong id="title">SpellBox</strong><span id="character"></span><div id="tools"><button type="button" id="edit" aria-pressed="false" hidden>Edit page</button></div></header>
+  <p id="message" role="status">Start the SpellBox Windows companion.</p>
+  <div id="editor" hidden>
+    <select id="category" aria-label="Action category"></select>
+    <button type="button" id="addMenu">New submenu</button>
+    <button type="button" id="renameMenu">Rename menu</button>
+    <button type="button" id="deleteMenu">Delete menu</button>
+    <span id="editorStatus" role="status"></span>
+  </div>
+  <form id="nameForm" hidden>
+    <label for="menuName" id="menuPrompt">Menu name</label>
+    <input id="menuName" type="text" maxlength="40" required autocomplete="off">
+    <button type="submit" id="saveMenu">Save</button>
+    <button type="button" id="cancelMenu">Cancel</button>
+  </form>
+  <div id="deletePrompt" hidden>
+    <span id="deleteText"></span>
+    <button type="button" id="confirmDelete">Delete</button>
+    <button type="button" id="cancelDelete">Cancel</button>
+  </div>
+  <div id="body">
+    <main id="cards" aria-label="SpellBox actions"><div id="rows"></div></main>
+    <aside id="rail" aria-label="SpellBox navigation">
+      <section id="queuePanel" aria-label="Action queue" hidden>
+        <ol id="queue" aria-label="Later actions" reversed hidden></ol>
+        <button type="button" id="nextAction" disabled><span id="nextNumber">Next up</span><strong id="nextLabel">Queue empty</strong></button>
+        <div id="queueControls">
+          <button type="button" id="queueMode" aria-pressed="false">Add to queue</button>
+          <button type="button" id="clearQueue" hidden>Clear queue</button>
+        </div>
+        <p id="queueStatus" role="status" hidden></p>
+      </section>
+      <div id="pager" hidden><button type="button" id="next" aria-label="Next page">›</button><span id="pageNumber"></span><button type="button" id="prev" aria-label="Previous page">‹</button></div>
+      <nav id="nav" aria-label="Folders" hidden><button type="button" id="back"><span class="nav-icon" aria-hidden="true">↶</span>Back</button><button type="button" id="home"><span class="nav-icon" aria-hidden="true">⌂</span>Home</button></nav>
+    </aside>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const key = 'phonebox-wow', shortcut = 'phonebox-wow-action';
+  const display = window.spellBoxDisplay;
+  const offline = 'Start the SpellBox Windows companion.';
+  const $ = (id) => document.getElementById(id);
+  const labels = { spell: 'Spells', macro: 'Macros', addon: 'Party & Raid', bar: 'Action Bar',
+    adventure: 'Adventure', camping: 'Camping', item: 'Items', trinket: 'Trinkets', food: 'Food & Drink',
+    potion: 'Potions', poison: 'Poisons', pet: 'Pet Journal', 'hunter-pet': 'Hunter Pet', form: 'Forms', profession: 'Professions' };
+  const adventure = ['adventure', 'camping', 'item', 'trinket', 'food', 'potion', 'poison', 'pet', 'profession'];
+  let current = null, book = { status: offline }, route = ['home'], index = 0, editing = false;
+  let barPage = 1;
+  let queueMode = false, queue = [], queueNumber = 1, queueStatus = '', lastCharacter = '';
+  let artwork = {}, artworkVersion = '';
+  let launchUntil = 0, launchResultAt = 0, launchSnapshotAt = 0, launchMessage = '';
+  let lastTap = -Infinity, editCategory = 'selected', nameMode = 0, pending = null, editStatus = '';
+  const buttons = () => Array.isArray(book.buttons) ? book.buttons : [];
+  const favorites = () => Array.isArray(book.favorites) ? book.favorites : [];
+  const menus = () => Array.isArray(book.menus) ? book.menus : [];
+  const state = () => route[route.length - 1];
+  const userMenu = () => menus().find(menu => state() === `menu:${menu.id}`);
+  const pageId = () => userMenu()?.id || (state().startsWith('form:') ? 32 + Number(state().slice(5)) : book.pages?.[state()]);
+  const formState = (snapshot) => snapshot.stealth === true ? 30 :
+    snapshot.activeForm ?? (snapshot.classId === 'ROGUE' && snapshot.stealth === false ? 0 : null);
+  const active = (a) => {
+    if (a.requiresForm === false || !a.forms?.length) return true;
+    const stealth = a.forms.includes(30);
+    const needsCatAndStealth = stealth && a.forms.length === 2 && a.forms.includes(1);
+    if (needsCatAndStealth) return book.stealth === true && book.activeForm === 1;
+    return (stealth && book.stealth === true) || (book.activeForm !== 30 && a.forms.includes(book.activeForm));
+  };
+  const formLabel = (id) => book.forms?.[id] || `Form ${id}`;
+  const expires = () => current && (!Number.isFinite(current.expiresAt) || current.expiresAt > Date.now());
+  const inputAllowed = () => display?.input !== false && book.inputEnabled !== false;
+  const launchChoices = () => display?.launch !== false && Array.isArray(book.launchers) ? book.launchers : [];
+
+  function paintCooldown() {
+    const remaining = Math.max(0, launchUntil - performance.now());
+    for (const tile of document.querySelectorAll('.launch-tile')) {
+      tile.disabled = remaining > 0 || !expires();
+      if (remaining > 0) {
+        tile.dataset.seconds = String(Math.ceil(remaining / 1000));
+        tile.style.setProperty('--launch-progress', `${remaining / 100}%`);
+      } else delete tile.dataset.seconds;
+    }
+  }
+
+  function launch(choice) {
+    if (!expires() || performance.now() < launchUntil || !Number.isSafeInteger(choice.tap) || !window.phonebox) return;
+    launchMessage = '';
+    launchUntil = performance.now() + 10_000;
+    window.phonebox.run(shortcut, choice.tap);
+    render();
+  }
+
+  function resetEditor() {
+    editing = false; editCategory = 'selected'; editStatus = ''; nameMode = 0;
+    $('nameForm').hidden = $('deletePrompt').hidden = true;
+  }
+  function open(folder) {
+    resetEditor(); route.push(folder);
+    index = 0;
+    if (folder === 'bar') barPage = book.activeBar || 1;
+    render();
+  }
+  function goHome() { if (pending) return; resetEditor(); route = ['home']; index = 0; render(); }
+  function back() {
+    if (pending) return;
+    if (!editing && route.length > 1) route.pop();
+    resetEditor(); index = 0; render();
+  }
+  function send(tap) {
+    if (!inputAllowed() || !expires() || !Number.isSafeInteger(tap) || tap <= 0 || performance.now() - lastTap < 320) return false;
+    lastTap = performance.now();
+    window.phonebox?.run(shortcut, tap);
+    return true;
+  }
+
+  function action(a) {
+    if (pending) return;
+    if (queueMode) {
+      if (queue.length < 12 && a.canQueue !== false) queue.push({ id: a.id, name: a.name });
+      else if (queue.length >= 12) queueStatus = 'Queue full';
+      render(); return;
+    }
+    if (!active(a) || !send(a.tap)) return;
+    // A sent key is not a successful cast. The live form update handles navigation.
+  }
+
+  function editPage(operation, data = []) {
+    if (pageId()) request(operation, pageId(), data);
+  }
+
+  function request(operation, id, data) {
+    if (pending || !inputAllowed() || !expires() || !window.phonebox) return;
+    const bytes = [4 + data.length, operation, id >> 8, id & 255, ...data];
+    if (bytes.length > 84) { editStatus = 'Use a shorter menu name.'; render(); return; }
+    const transaction = crypto.getRandomValues(new Uint16Array(1))[0] % 2048;
+    const packets = [];
+    for (let i = 0; i < bytes.length; i += 3) {
+      const packed = (bytes[i] << 16) | ((bytes[i + 1] || 0) << 8) | (bytes[i + 2] || 0);
+      packets.push(-1 - (transaction * 28 + packets.length) * 16777216 - packed);
+    }
+    if (operation === 5) queueStatus = 'Sending…';
+    else editStatus = 'Saving…';
+    pending = { transaction, packets, position: 0, operation, timeout: 0 };
+    sendEditPacket();
+    render();
+  }
+
+  function sendEditPacket() {
+    window.phonebox.run(shortcut, pending.packets[pending.position]);
+    pending.timeout = setTimeout(() => {
+      if (pending.operation === 5) queueStatus = 'Could not confirm. Check WoW before retrying.';
+      else editStatus = 'No confirmation from Windows. Try again.';
+      pending = null;
+      render();
+    }, 4500);
+  }
+
+  function acknowledge(value) {
+    const result = pending && value?.[`phonebox-wow-edit-${pending.transaction}`]?.data;
+    if (!result || result.packet !== pending.packets[pending.position]) return false;
+    clearTimeout(pending.timeout);
+    if (!result.error && !result.done && pending.position + 1 < pending.packets.length) {
+      pending.position++;
+      sendEditPacket();
+      return false;
+    }
+    const { operation } = pending;
+    pending = null;
+    if (operation === 5) {
+      queueStatus = result.error || (result.done ? '' : 'Could not confirm. Check WoW before retrying.');
+      if (result.done && !result.error) {
+        queue.shift();
+        queueNumber = queue.length ? queueNumber + 1 : 1;
+        queueMode = false;
+      }
+      return true;
+    }
+    editStatus = result.error || (result.done ? 'Saved' : 'The page edit was incomplete.');
+    if (!result.error && result.done) {
+      $('nameForm').hidden = true; nameMode = 0;
+      if (operation === 3) { resetEditor(); back(); }
+    }
+    return true;
+  }
+
+  function tokenBytes(token) {
+    const data = new Array(5);
+    for (let i = 4; i >= 0; i--) { data[i] = token % 256; token = Math.floor(token / 256); }
+    return data;
+  }
+
+  function selectAction(a, visible) {
+    editPage(4, [...tokenBytes(a.favoriteTap), visible ? 1 : 0]);
+  }
+
+  function node(text, onClick, options = {}) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'action'; button.disabled = !!options.disabled;
+    if (options.checked !== undefined) button.setAttribute('aria-pressed', String(options.checked));
+    const encoded = artwork[options.icon] || artwork[options.fallback];
+    if (typeof encoded === 'string' && /^[A-Za-z0-9+/]{1,16384}={0,2}$/.test(encoded)) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.onerror = () => img.remove();
+      const format = encoded.startsWith('iVBORw0KGgo') ? 'png' : 'jpeg';
+      img.src = `data:image/${format};base64,${encoded}`;
+      button.appendChild(img);
+    }
+    const label = document.createElement('span'); label.textContent = text;
+    button.appendChild(label); button.addEventListener('click', onClick);
+    return button;
+  }
+
+  function layout(launching = false) {
+    const box = $('cards');
+    if (launching) {
+      const portrait = box.clientHeight > box.clientWidth;
+      return { columns: Math.max(1, Math.min(portrait ? 1 : 3, Math.floor(box.clientWidth / 128))),
+        rows: Math.max(1, Math.floor(box.clientHeight / 125)) };
+    }
+    const columns = Math.max(1, Math.min(4, Math.floor(box.clientWidth / 85)));
+    const rows = Math.max(1, Math.floor(box.clientHeight / 68));
+    return { columns, rows };
+  }
+
+  function fillRows(cards, layout) {
+    const rows = $('rows');
+    rows.textContent = '';
+    if (!cards.length) return;
+    const columns = layout.columns;
+    const count = Math.ceil(cards.length / columns);
+    const size = Math.floor(cards.length / count);
+    const extra = cards.length % count;
+    rows.style.setProperty('--art', `${Math.min(64, Math.max(22, Math.floor($('cards').clientHeight / count * .41)))}px`);
+    rows.style.setProperty('--launch-icon-size', `${Math.min(110, Math.max(28, Math.floor($('cards').clientHeight / count * .46)))}px`);
+    for (let i = 0, start = 0; i < count; i++) {
+      const length = size + Number(i < extra);
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.style.setProperty('--columns', length);
+      for (const card of cards.slice(start, start + length)) row.appendChild(card());
+      rows.appendChild(row);
+      start += length;
+    }
+  }
+
+  function renderQueue(byId) {
+    const next = queue[0];
+    const nextAction = next && byId.get(next.id);
+    $('nextNumber').textContent = next ? `Next up #${queueNumber}` : 'Next up';
+    $('nextLabel').textContent = next ? next.name : (queueMode ? 'Tap an action' : 'Queue empty');
+    $('nextAction').disabled = editing || !!pending || !inputAllowed() || !nextAction?.tap || !active(nextAction);
+    $('queueMode').textContent = queueMode ? 'Done adding' : 'Add to queue';
+    $('queueMode').setAttribute('aria-pressed', String(queueMode));
+    $('queueMode').disabled = editing || !!pending || !byId.size;
+    $('clearQueue').hidden = !next;
+    $('clearQueue').disabled = !!pending;
+    $('queueStatus').hidden = !queueStatus;
+    $('queueStatus').textContent = queueStatus;
+    $('queue').hidden = queue.length < 2;
+    $('queue').textContent = '';
+    for (const [i, entry] of queue.entries()) {
+      if (i === 0) continue; // The next action already has a dedicated tile below the list.
+      const li = document.createElement('li');
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'queue-entry';
+      remove.disabled = !!pending;
+      remove.textContent = `#${queueNumber + i} ${entry.name}`;
+      remove.setAttribute('aria-label', `Remove #${queueNumber + i} ${entry.name}`);
+      remove.onclick = () => { queue.splice(i, 1); renderQueue(byId); };
+      li.appendChild(remove);
+      $('queue').appendChild(li);
+    }
+  }
+
+  function render() {
+    const all = buttons(), chosen = favorites();
+    const byId = new Map(all.map(a => [a.id, a]));
+    const category = state(), form = category.startsWith('form:') ? Number(category.slice(5)) : 0;
+    const launches = launchChoices();
+    const liveBar = !launches.length && !editing && category === 'bar' && book.barCount > 0;
+    const custom = category.startsWith('custom:') ? category.slice(7) : '';
+    const menu = userMenu(), page = pageId();
+    const placements = new Map((book.placements || []).filter(p => p[0] === page).map(p => [p[1], p[2] === 1]));
+    const onPage = (a) => {
+      const selected = placements.get(a.favoriteTap % 1000);
+      if (selected !== undefined) return selected;
+      if (form) return a.forms?.includes(form) || (form !== 30 && a.opensForm === form && !a.formExit);
+      if (custom) return chosen.some(f => f.folder === custom && f.id === a.id);
+      return category !== 'form' && a.category === (category === 'journey' ? 'adventure' : category);
+    };
+    const barActions = liveBar ? all.filter(a => onPage(a) && active(a)) : [];
+    const bars = [...new Set(barActions.map(a => a.barPage || 1))].sort((a, b) => a - b);
+    if (liveBar && !bars.includes(barPage)) barPage = bars.find(page => page > barPage) ?? bars[0] ?? 1;
+    const cards = [];
+    const folder = (id, label = labels[id] || id, icon = null) => cards.push(() => node(label, () => open(id), {
+      icon: icon || book.folderIcons?.[id], fallback: book.genericFolderIcon,
+    }));
+    const item = (a, f) => cards.push(() => node(f?.label || a.name, () => editing ? selectAction(a, !onPage(a)) : action(a), {
+      icon: a.icon, fallback: a.category === 'bar' ? null : book.unknownIcon, checked: editing ? !!onPage(a) : undefined,
+      disabled: !!pending || (editing ? !a.favoriteTap : (queueMode ? a.canQueue === false : !inputAllowed() || !a.tap)),
+    }));
+
+    if (launches.length) {
+      for (const choice of launches) cards.push(() => {
+        const tile = node(choice.name, () => launch(choice));
+        tile.classList.add('launch-tile');
+        tile.dataset.edition = ['retail', 'classic', 'forever'].includes(choice.edition) ? choice.edition : 'retail';
+        const icon = document.createElement('span');
+        icon.className = 'launch-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        const jpeg = (value, max) => typeof value === 'string' && value.length <= max &&
+          /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+        if (jpeg(choice.cover, 2600)) tile.style.setProperty('--launch-cover', `url("${choice.cover}")`);
+        if (jpeg(choice.icon, 1100)) icon.style.setProperty('--launch-icon', `url("${choice.icon}")`);
+        else icon.textContent = { retail: '✦', classic: '⚔', forever: '∞' }[tile.dataset.edition];
+        tile.prepend(icon);
+        tile.setAttribute('aria-label', choice.name);
+        return tile;
+      });
+    } else if (editing) {
+      const candidates = all.filter(a => active(a) && a.favoriteTap);
+      const categories = Array.from(new Set(candidates.map(a => a.category)));
+      if (editCategory !== 'selected' && !categories.includes(editCategory)) editCategory = 'selected';
+      $('category').textContent = '';
+      $('category').append(new Option('On this page', 'selected'), ...categories
+        .map(id => new Option(labels[id] || id, id)).sort((a, b) => a.text.localeCompare(b.text)));
+      $('category').value = editCategory;
+      for (const a of candidates.filter(a => editCategory === 'selected' ? onPage(a) : a.category === editCategory)) item(a);
+    } else if (category === 'home') {
+      for (const id of ['spell', 'bar', 'macro', 'addon'])
+        if ((id === 'bar' && book.barCount > 0) || all.some(a => a.category === id)) folder(id);
+      if (all.some(a => adventure.includes(a.category))) folder('journey', 'Adventure');
+      if ((!book.classId || book.classId === 'HUNTER') && all.some(a => a.category === 'hunter-pet')) folder('hunter-pet');
+      if (all.some(a => a.forms?.some(id => id !== 30) || (a.opensForm && a.opensForm !== 30))) folder('form');
+      if (book.stealth === true && all.some(a => a.forms?.includes(30)))
+        folder('form:30', formLabel(30), all.find(a => a.opensForm === 30)?.icon);
+      const shown = chosen.filter(f => byId.has(f.id) && active(byId.get(f.id)));
+      for (const name of new Set(shown.map(f => f.folder).filter(Boolean)))
+        folder(`custom:${name}`, name, byId.get(shown.find(f => f.folder === name).id)?.icon);
+      for (const f of chosen) if (!f.folder && byId.has(f.id) && active(byId.get(f.id))) item(byId.get(f.id), f);
+    } else if (category === 'journey') {
+      for (const id of adventure.slice(1)) if (all.some(a => a.category === id)) folder(id);
+    } else if (category === 'form') {
+      const ids = new Set(all.flatMap(a => [...(a.forms || []), a.opensForm]).filter(id => id && id !== 30));
+      for (const id of ids) folder(`form:${id}`, formLabel(id), all.find(a => a.opensForm === id && !a.formExit)?.icon);
+    } else if (custom) {
+      for (const f of chosen) if (f.folder === custom && byId.has(f.id) && active(byId.get(f.id))) item(byId.get(f.id), f);
+    }
+    if (!launches.length && !editing && category !== 'home' && !custom && (!liveBar || barPage === (bars[0] ?? 1))) {
+      for (const child of menus().filter(m => m.parent === page)) {
+        const slots = new Set((book.placements || []).filter(p => p[0] === child.id && p[2] === 1).map(p => p[1]));
+        const cover = all.find(a => a.icon && slots.has(a.favoriteTap % 1000) && active(a));
+        folder(`menu:${child.id}`, child.name, cover?.icon);
+      }
+    }
+    if (!launches.length && !editing && category !== 'home' && !custom) {
+      const available = liveBar ? barActions.filter(a => (a.barPage || 1) === barPage) :
+        all.filter(a => onPage(a) && active(a));
+      for (const a of available.sort((a, b) => Number(b.formExit) - Number(a.formExit))) item(a);
+    }
+
+    $('title').textContent = launches.length ? 'Launch WoW' :
+      (form ? formLabel(form) : (menu?.name || custom || (category === 'journey' ? 'Adventure' : labels[category]) || 'SpellBox'));
+    $('deck').dataset.rail = (display?.rail || book.railSide) === 'left' ? 'left' : 'right';
+    $('character').textContent = [book.character, book.className, book.level > 0 ? `Lv. ${book.level}` : ''].filter(Boolean).join(' · ');
+    $('message').textContent = launches.length ? launchMessage :
+      (display?.input === false && all.length ? 'Game input is off in widget settings.' :
+        book.status || (book.launchers ? 'WoW is not running.' : '') || (book.unavailable > 0 ? `${book.unavailable} actions could not be synced.` : ''));
+    $('message').hidden = !$('message').textContent;
+    $('edit').hidden = !page;
+    $('edit').disabled = !!pending || !inputAllowed();
+    $('edit').textContent = editing ? 'Done' : 'Edit page';
+    $('edit').setAttribute('aria-pressed', String(editing));
+    $('editor').hidden = !editing;
+    $('editorStatus').textContent = editStatus;
+    $('renameMenu').hidden = $('deleteMenu').hidden = !menu;
+    for (const id of ['category', 'addMenu', 'renameMenu', 'deleteMenu', 'saveMenu', 'cancelMenu', 'menuName', 'confirmDelete', 'cancelDelete'])
+      $(id).disabled = !!pending;
+    if (!$('queuePanel').hidden) renderQueue(byId);
+    $('nav').hidden = launches.length > 0 || route.length === 1;
+    $('home').disabled = $('back').disabled = route.length === 1 || !!pending;
+    $('rail').hidden = $('nav').hidden && $('queuePanel').hidden;
+    const maxCards = category === 'pet' ? 8 : 12;
+    let grid = layout(launches.length > 0);
+    if ($('rail').hidden && cards.length > Math.min(maxCards, grid.columns * grid.rows)) {
+      $('rail').hidden = false;
+      grid = layout(launches.length > 0);
+    }
+    const perPage = Math.min(maxCards, grid.columns * grid.rows);
+    const pages = liveBar ? bars.length : Math.max(1, Math.ceil(cards.length / perPage));
+    if (!liveBar) index = Math.min(index, pages - 1);
+    $('pager').hidden = pages <= 1;
+    $('pageNumber').textContent = liveBar ? `Bar ${barPage} / ${book.barCount}` : `${index + 1} / ${pages}`;
+    const move = (step) => {
+      if (liveBar) barPage = bars[(bars.indexOf(barPage) + step + pages) % pages];
+      else index += step;
+      render();
+    };
+    $('prev').disabled = liveBar ? pages <= 1 : index === 0;
+    $('next').disabled = liveBar ? pages <= 1 : index + 1 >= pages;
+    $('prev').onclick = () => move(-1);
+    $('next').onclick = () => move(1);
+    fillRows(liveBar ? cards : cards.slice(index * perPage, (index + 1) * perPage), grid);
+    paintCooldown();
+    if (!cards.length && (menu || editing || liveBar)) {
+      const empty = document.createElement('p');
+      empty.id = 'empty';
+      empty.textContent = editing ? 'Choose a category to add actions to this page.' :
+        (liveBar ? 'No actions on the action bars.' : 'Use Edit page to add actions or submenus.');
+      $('rows').appendChild(empty);
+    }
+  }
+
+  function update(value) {
+    const editChanged = acknowledge(value);
+    current = value?.[key] || null;
+    const next = expires() ? current.data || {} : { status: offline };
+    const launchResult = value?.['phonebox-wow-launch'];
+    const launchChanged = !!launchResult?.at && launchResult.at !== launchResultAt;
+    if (launchChanged) {
+      launchResultAt = launchResult.at;
+      launchMessage = launchResult.data?.error || '';
+      launchUntil = performance.now() + Math.max(0, Math.min(10_000, launchResult.data?.remaining || 0));
+    } else if (current?.at && current.at !== launchSnapshotAt && next.launchCooldownUntil > current.at) {
+      launchUntil = performance.now() + Math.min(10_000, next.launchCooldownUntil - current.at);
+    }
+    launchSnapshotAt = current?.at || 0;
+    const imageKeys = next.gameIcons && display?.icons !== false ?
+      Object.keys(value || {}).filter(name => /^phonebox-wow-icons-\d+$/.test(name)).sort() : [];
+    const version = imageKeys.map(name => `${name}:${value[name]?.at}`).join(';');
+    const imagesChanged = version !== artworkVersion;
+    if (imagesChanged) {
+      artworkVersion = version;
+      artwork = Object.assign(Object.create(null), ...imageKeys.map(name => value[name]?.data));
+    }
+    if (!imagesChanged && !editChanged && !launchChanged && JSON.stringify(next) === JSON.stringify(book)) return;
+    const previousForm = formState(book);
+    book = next;
+    if (editing && !pending && book.inputEnabled === false) resetEditor();
+    if (book.character && book.character !== lastCharacter) {
+      if (lastCharacter && !pending) {
+        resetEditor(); queue = []; queueNumber = 1; queueMode = false; queueStatus = ''; route = ['home']; index = 0;
+      }
+      lastCharacter = book.character;
+    }
+    if (!pending) while (state().startsWith('menu:') && !userMenu()) { resetEditor(); route.pop(); index = 0; }
+    const form = formState(book);
+    if (form !== null && form !== previousForm && !editing && !pending) {
+      while (state().startsWith('form:')) route.pop();
+      const actions = buttons();
+      if (form && actions.some(a => a.opensForm === form || a.forms?.includes(form))) {
+        if (form === 30 && book.classId === 'DRUID' && book.activeForm === 1) route.push('form:1');
+        route.push(`form:${form}`);
+      }
+      index = 0;
+    }
+    render();
+  }
+
+  $('home').onclick = goHome; $('back').onclick = back;
+  $('edit').onclick = () => {
+    if (editing) resetEditor();
+    else { editing = true; queueMode = false; }
+    index = 0; render();
+  };
+  $('category').onchange = () => { editCategory = $('category').value; index = 0; render(); };
+  const showName = (mode) => {
+    nameMode = mode;
+    $('deletePrompt').hidden = true;
+    $('nameForm').hidden = false;
+    $('menuName').value = mode === 2 ? userMenu().name : '';
+    $('menuName').focus();
+    render();
+  };
+  $('addMenu').onclick = () => showName(1);
+  $('renameMenu').onclick = () => showName(2);
+  $('deleteMenu').onclick = () => {
+    $('nameForm').hidden = true; nameMode = 0;
+    $('deleteText').textContent = `Delete “${userMenu().name}” and its submenus?`;
+    $('deletePrompt').hidden = false;
+    render();
+  };
+  $('confirmDelete').onclick = () => editPage(3);
+  $('cancelDelete').onclick = () => { $('deletePrompt').hidden = true; render(); };
+  $('nameForm').onsubmit = (event) => {
+    event.preventDefault();
+    const name = $('menuName').value.trim();
+    if (nameMode && name) editPage(nameMode, Array.from(new TextEncoder().encode(name)));
+  };
+  $('cancelMenu').onclick = () => { $('nameForm').hidden = true; nameMode = 0; render(); };
+  $('queueMode').onclick = () => { queueMode = !queueMode; queueStatus = ''; render(); };
+  $('clearQueue').onclick = () => { queue = []; queueNumber = 1; queueStatus = ''; render(); };
+  $('nextAction').onclick = () => {
+    const a = buttons().find(button => button.id === queue[0]?.id);
+    if (a?.tap && active(a)) request(5, 0, tokenBytes(a.tap));
+  };
+  window.phonebox?.on('push', update);
+  window.addEventListener('resize', render);
+  setInterval(() => { if (current && !expires()) update({}); }, 1000);
+  setInterval(paintCooldown, 100);
+  render();
+})();
+</script>

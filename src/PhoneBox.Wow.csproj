@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SpellBox</AssemblyName>
+    <Version>1.2.25-beta.1</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="widget.html" LogicalName="WoWWidget.html" />
+    <EmbeddedResource Include="launcher-art.css" LogicalName="LauncherArt.css" />
+    <InternalsVisibleTo Include="SpellBox.Tests" />
+  </ItemGroup>
+</Project>

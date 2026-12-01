@@ -1,0 +1,36 @@
+# SpellBox (A PhoneBox Add-on)
+
+SpellBox turns an editable PhoneBox tile into a touchscreen deck for **WoW Forever 1.60.1**. Browse spells, items, macros, populated action bars, professions and pets. Organize actions into editable submenus, and open class-specific actions when WoW reports the corresponding form or stealth state.
+
+**Beta · Windows 11 x64 · PhoneBox 0.10.4.** The desktop and panel have been tested in an isolated browser setup using the official 0.10.4 release source. See the [verification log](docs/Verification.md) for the scope of testing.
+
+![SpellBox home in landscape with a fictional character](docs/media/landscape-home.png)
+![SpellBox Rogue stealth menu in portrait](docs/media/portrait-stealth.png)
+
+## Install
+
+1. Install and start [official PhoneBox](https://github.com/ersinkoc/phonebox/releases/tag/v0.10.4) on Windows and pair your panel.
+2. Extract the Windows x64 ZIP from this project's [GitHub releases](../../releases) and double-click **Install-SpellBox.cmd**. Setup adds the standard **Custom HTML** tile on a dedicated SpellBox page. To put it alongside other widgets, leave a free **6 × 4** landscape area and follow the [shared-page steps](docs/Install.md).
+3. Install the **SpellBox (A PhoneBox Add-on)** Beta file in the existing [PhoneBox Spellbook CurseForge project](https://www.curseforge.com/wow/addons/phonebox-spellbook). Alternatively extract the WoW Forever ZIP from GitHub into `Interface/AddOns`, keeping the `PhoneBoxSpellbook` folder name.
+4. Open **SpellBox Settings** from Windows Start. Enable game input if you want to send keys to WoW or edit action menus from a paired panel. Launcher targets and icons are optional. Start WoW, log into a character and run `/reload` outside combat after changing game actions. Bring WoW to the foreground when using the deck.
+
+The **Windows connector** reads the local WoW export and sends widget updates to PhoneBox. The **WoW add-on** exports action details and registers bindings. The **Custom HTML tile** appears in the official **Pages** editor, where you can resize it and adjust the two orientations. For the most room use the full **12 × 6** landscape page and let PhoneBox generate the initial upright layout.
+
+## Use and update
+
+- Select **Adventure** or another folder and **Edit page** to choose actions or add submenus. Action Bar arrows skip empty bars and wrap in either direction. The Pet Journal arrows browse companion pets. Hunter pet abilities have their own menu on Hunter characters.
+- Optional launchers use paths you enter in **SpellBox Settings**. Launcher buttons share a 10-second cooldown. The presets supply labels and original artwork. Game export support is verified separately from launcher presets.
+- Re-run the Windows installer to update the connector. SpellBox retains placement, resized tiles, edited HTML, local launchers and saved action menus. Update PhoneBox and the CurseForge add-on independently. See [installation, repair and removal](docs/Install.md).
+- If actions are absent, check the required WoW version, bring the game to the foreground, and run `/reload` outside combat. See [troubleshooting and compatibility](docs/Install.md#troubleshooting).
+
+![Pet Journal using fixture names on the second page](docs/media/landscape-pet-journal.png)
+
+## Privacy and credits
+
+SpellBox sends WoW character and action data to PhoneBox for display on paired panels. Launcher file paths stay in the Windows settings. See [Privacy](PRIVACY.md), [Security](SECURITY.md) and [third-party notices](THIRD-PARTY-NOTICES.md).
+
+SpellBox is independently maintained by **OtosanX**. [Ersin Koç’s original PhoneBox project](https://github.com/ersinkoc/phonebox) supplies the Windows agent, panel and integration API. The [PhoneBox Deck fork and original Spellbook source](https://github.com/OtosanX/phonebox) continue to serve the customized PhoneBox distribution. This repository supplies the standalone integration for official PhoneBox.
+
+World of Warcraft and Warcraft are trademarks or registered trademarks of Blizzard Entertainment, Inc. Game assets belong to their respective rights holders. SpellBox is an independent community project without Blizzard affiliation, sponsorship or endorsement.
+
+For source builds and bug reports, see [Contributing](CONTRIBUTING.md) and the [issue tracker](../../issues).
