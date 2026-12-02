@@ -11,7 +11,9 @@ internal static class SetupWindow
         var ui = new Thread(() =>
         {
             Application.EnableVisualStyles();
+            using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             using var window = Create(script);
+            window.Icon = icon;
             Application.Run(window);
         });
         ui.SetApartmentState(ApartmentState.STA);

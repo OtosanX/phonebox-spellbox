@@ -98,6 +98,7 @@ function Set-SpellBoxLink([string]$path, [string]$arguments) {
     if ($arguments) {
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
         $link.TargetPath = $exe
+        $link.IconLocation = "$exe,0"
         $link.Arguments = "$arguments --port $Port"
         $link.WorkingDirectory = $data
         $link.Save()

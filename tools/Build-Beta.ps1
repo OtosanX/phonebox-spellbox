@@ -28,7 +28,7 @@ $sourceFiles = @(
     'src/Program.cs', 'src/SettingsPage.cs', 'src/SetupWindow.cs', 'src/Updates.cs', 'src/WowSpellbook.cs', 'src/WowStealth.cs', 'src/launcher-art.css', 'src/spells-folder.jpg', 'src/widget.html',
     'tests/SpellBox.Tests.csproj', 'tests/SpellBoxTests.cs', 'tests/Test-StockPhoneBox.ps1', 'tests/stock-panel.cjs',
     'installer/Install-SpellBox.cmd', 'installer/Install-SpellBox.ps1', 'installer/launchers.example.json', 'tools/Build-Beta.ps1',
-    'android-launcher/AndroidManifest.xml', 'android-launcher/LauncherActivity.java', 'android-launcher/Build-Launcher.ps1',
+    'src/SpellBox.ico',
     "$addon/Bindings.xml", "$addon/FormData.lua", "$addon/PhoneBoxSpellbook.lua", "$addon/$toc"
 )
 
@@ -40,7 +40,7 @@ function Copy-Files([string] $from, [string] $to, [string[]] $files) {
     }
 }
 function Assert-Text([string] $file) {
-    if ([IO.Path]::GetExtension($file) -in '.png','.jpg') { return }
+    if ([IO.Path]::GetExtension($file) -in '.png','.jpg','.ico') { return }
     $sensitive = @(
         '(?i)[A-Z]:[/\\]Users[/\\][^\s''"<>]+[/\\]', '/(?:Users|home)/[A-Za-z0-9_.-]+/',
         '(?i)\b(?:ghp_|gho_|github_pat_|sk_live_|sk-proj-|akia)[A-Za-z0-9_-]{16,}\b',

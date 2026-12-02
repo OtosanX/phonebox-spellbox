@@ -4,7 +4,8 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SpellBox</AssemblyName>
-    <Version>1.2.25-beta.8</Version>
+    <Version>1.2.25-beta.9</Version>
+    <ApplicationIcon>SpellBox.ico</ApplicationIcon>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

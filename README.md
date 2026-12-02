@@ -18,8 +18,6 @@ SpellBox turns an editable PhoneBox tile into a touchscreen deck for **WoW Forev
 
 Hold a home button to open SpellBox Settings on the panel. Preview text and icon sizes, choose the navigation side, and show or hide configured launcher tiles. Save stores these options on the companion PC. Photos and icons use matching square frames. In portrait, a page with only a few actions uses compact tiles.
 
-On Android 5.1 and later, the optional **SpellBox Android Launcher** APK in [GitHub releases](../../releases) adds a SpellBox icon that opens official PhoneBox. In PhoneBox's phone settings, set the device's home page to SpellBox if you want to open there. Continue updating PhoneBox through its official releases.
-
 The **Windows connector** reads the local WoW export and sends widget updates to PhoneBox. The **WoW add-on** exports action details and registers bindings. The **Custom HTML tile** appears in the official **Pages** editor, where you can resize it and adjust the two orientations. For the most room use the full **12 × 6** landscape page and let PhoneBox generate the initial upright layout.
 
 ## Use and update
