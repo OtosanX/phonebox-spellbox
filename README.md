@@ -1,5 +1,7 @@
 # SpellBox (A PhoneBox Add-on)
 
+<img src="docs/media/spellbox-icon.png" alt="SpellBox logo" width="160">
+
 SpellBox turns an editable PhoneBox tile into a touchscreen deck for **WoW Forever 1.60.1**. Browse spells, items, macros, populated action bars, professions and pets. Organize actions into editable submenus, and open class-specific actions when WoW reports the corresponding form or stealth state.
 
 **Beta · Windows 11 x64 · PhoneBox 0.10.4.** The desktop and panel have been tested in an isolated browser setup using the official 0.10.4 release source. See the [verification log](docs/Verification.md) for the scope of testing.
@@ -15,6 +17,8 @@ SpellBox turns an editable PhoneBox tile into a touchscreen deck for **WoW Forev
 4. Open **SpellBox Settings** from Windows Start. Enable **WoW controls** if you want to trigger game actions or edit SpellBox menus from a paired panel. The WoW add-on uses temporary, unused key combinations and keeps your saved bindings intact. Launcher targets and game icons are optional Windows settings. Start WoW, log into a character and run `/reload` outside combat after changing game actions. Bring WoW to the foreground when using the deck.
 
 Hold a home button to open SpellBox Settings on the panel. Preview text and icon sizes, choose the navigation side, and show or hide configured launcher tiles. Save stores these options on the companion PC. Photos and icons use matching square frames. In portrait, a page with only a few actions uses compact tiles.
+
+On Android 5.1 and later, the optional **SpellBox Android Launcher** APK in [GitHub releases](../../releases) adds a SpellBox icon that opens official PhoneBox. In PhoneBox's phone settings, set the device's home page to SpellBox if you want to open there. Continue updating PhoneBox through its official releases.
 
 The **Windows connector** reads the local WoW export and sends widget updates to PhoneBox. The **WoW add-on** exports action details and registers bindings. The **Custom HTML tile** appears in the official **Pages** editor, where you can resize it and adjust the two orientations. For the most room use the full **12 × 6** landscape page and let PhoneBox generate the initial upright layout.
 

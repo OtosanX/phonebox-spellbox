@@ -20,7 +20,7 @@
   button[aria-pressed="true"] { color: #a9f4d9; border-color: #72d4bb; }
   .action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; overflow: hidden; font-size: calc(clamp(15px, 3.2vmin, 23px) * var(--text-scale)); line-height: 1.12; }
   .action > span:last-child { flex: none; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-align: center; }
-  .action img { flex: none; width: var(--art, 36px); height: var(--art, 36px); display: block; border-radius: 5px; object-fit: contain; }
+  .action img, .action > svg { flex: none; width: var(--art, 36px); height: var(--art, 36px); display: block; border-radius: 5px; object-fit: contain; }
   .launch-tile { position: relative; isolation: isolate; border-color: #a4834f; gap: clamp(4px, 2vmin, 15px); padding: 8px;
     color: #fff0c5; font: 700 calc(clamp(16px, 4.5vmin, 38px) * var(--text-scale))/1.08 Cinzel, Georgia, serif;
     text-shadow: 0 2px 2px #100a04, 0 0 8px #100a04;
@@ -417,12 +417,39 @@
     editPage(4, [...tokenBytes(a.favoriteTap), visible ? 1 : 0]);
   }
 
+  const actionSymbols = new Map([
+    ['PARTY:NEXT_ENEMY', ['#f0d6a1', 'M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5M12 9l4 3-4 3']],
+    ['PARTY:READY_CHECK', ['#a9f4d9', 'M20.5 12a8.5 8.5 0 1 1-3.5-6.9M8 11l3 3 8-8']],
+    ['PARTY:GROUP_FINDER', ['#bcd4ff', 'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1m1-16a4 4 0 0 1 0 8m2 3a5 5 0 0 1 3 4v1']],
+    ['PARTY:MARK_SKULL', ['#ffffff', 'M12 3a8 8 0 0 0-8 8c0 3 1.5 4.5 4 5v4h8v-4c2.5-.5 4-2 4-5a8 8 0 0 0-8-8ZM8 11h1m6 0h1m-4 4v.5m-1.5 2V20m3-2.5V20']],
+    ['PARTY:MARK_CROSS', ['#ff6268', 'M5 5l14 14M19 5 5 19', 4]],
+    ['PARTY:CLEAR_MARKER', ['#ddd1e8', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM6 18 18 6']],
+    ['EXIT:DRUID:caster', ['#abdba0', 'M7 8H3V4M3 8a9 9 0 1 1 1 11M9 16c-2-4 1-7 7-7 0 5-2 8-6 7m-1 1 4-4']],
+  ]);
+
+  function actionSymbol([color, shape, width = 1.8]) {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(namespace, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(namespace, 'path');
+    path.setAttribute('d', shape);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', width);
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
+
   function node(text, onClick, options = {}) {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'action'; button.disabled = !!options.disabled;
     if (options.checked !== undefined) button.setAttribute('aria-pressed', String(options.checked));
     const encoded = options.original || artwork[options.icon] || artwork[options.fallback];
-    if (typeof encoded === 'string' && /^[A-Za-z0-9+/]{1,16384}={0,2}$/.test(encoded)) {
+    if (options.symbol) button.appendChild(actionSymbol(options.symbol));
+    else if (typeof encoded === 'string' && /^[A-Za-z0-9+/]{1,16384}={0,2}$/.test(encoded)) {
       const img = document.createElement('img');
       img.alt = '';
       img.onerror = () => img.remove();
@@ -565,7 +592,7 @@
     }));
     const item = (a, f) => cards.push(() => node(f?.label || a.name, () => editing ? selectAction(a, !onPage(a)) : action(a), {
       homeHold: category === 'home',
-      icon: a.icon, fallback: a.category === 'bar' ? null : book.unknownIcon, checked: editing ? !!onPage(a) : undefined,
+      icon: a.icon, symbol: actionSymbols.get(a.id), checked: editing ? !!onPage(a) : undefined,
       disabled: !!pending || (editing ? !a.favoriteTap : (queueMode ? a.canQueue === false : !inputAllowed() || !a.tap)),
     }));
 

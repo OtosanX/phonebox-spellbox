@@ -1,4 +1,11 @@
-## SpellBox 1.2.25-beta.7
+## SpellBox 1.2.25-beta.8
+
+- Party & Raid buttons now have distinct symbols for Next Enemy, Ready Check, Group Finder, Skull Marker, Cross Marker, and Clear Marker.
+- The Druid's Return to caster form button uses its own symbol. Game actions with unavailable artwork use their labels.
+- The new project logo appears on GitHub and in the optional SpellBox Android Launcher. The launcher opens official PhoneBox and works alongside its normal updater. Set SpellBox as the device's home page in PhoneBox to open there.
+- The matching WoW Forever add-on reports the new beta version. Its action exports and bindings are unchanged.
+
+## Changes carried forward from beta 7
 
 - Select **Check for updates** in Windows SpellBox Settings, or turn on the optional daily check to show available updates on the panel. The companion checks published releases for its release channel. Downloads and installs are manual.
 - In WoW, type `/pbversion` to show the installed PhoneBox Spellbook version and where to get updates.
@@ -26,7 +33,8 @@
 
 - **Windows companion** is the install and update package. Extract it and double-click **SpellBox.exe** while [official PhoneBox](https://github.com/ersinkoc/phonebox/releases) is open. Reserve a free 6 × 4 landscape area on an existing page or let setup create a dedicated page.
 - **WoW Forever add-on** is the package for [PhoneBox Spellbook on CurseForge](https://www.curseforge.com/wow/addons/phonebox-spellbook). The add-on uses the existing export and binding format.
-- **Source archive** contains the connector, widget, installer, and WoW add-on. **SHA256SUMS.txt** covers all three ZIPs.
+- **Android launcher APK** is optional. Install it alongside official PhoneBox on Android 5.1 or later for a SpellBox icon in the app drawer.
+- **Source archive** contains the connector, widget, installer, WoW add-on, and Android launcher source. **SHA256SUMS.txt** covers the downloads.
 
 Touchscreen functionality requires official PhoneBox 0.10.4 or later, the standalone Windows companion, and the WoW add-on. In-game controls target WoW Forever 1.60.1. Launching another client through a preset does not add in-game export support. Game input is opt-in and requires WoW in the foreground. Form detection can be affected by HDR and overlays. The Windows beta package is unsigned.
 

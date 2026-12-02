@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.25-beta.8
+
+- Give each Party & Raid action its own symbol, including a white skull and a red cross.
+- Give the Druid's Return to caster form action a dedicated icon. Show labels for game actions whose artwork is unavailable.
+- Update the GitHub project logo and add an optional Android launcher APK that opens official PhoneBox.
+- Update the matching WoW add-on version. Its exports and bindings are unchanged.
+
 ## 1.2.25-beta.7
 
 - Check for published SpellBox releases from Windows settings. Optional daily checks show an update notice on the panel.

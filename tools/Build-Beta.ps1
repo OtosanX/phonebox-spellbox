@@ -28,6 +28,7 @@ $sourceFiles = @(
     'src/Program.cs', 'src/SettingsPage.cs', 'src/SetupWindow.cs', 'src/Updates.cs', 'src/WowSpellbook.cs', 'src/WowStealth.cs', 'src/launcher-art.css', 'src/spells-folder.jpg', 'src/widget.html',
     'tests/SpellBox.Tests.csproj', 'tests/SpellBoxTests.cs', 'tests/Test-StockPhoneBox.ps1', 'tests/stock-panel.cjs',
     'installer/Install-SpellBox.cmd', 'installer/Install-SpellBox.ps1', 'installer/launchers.example.json', 'tools/Build-Beta.ps1',
+    'android-launcher/AndroidManifest.xml', 'android-launcher/LauncherActivity.java', 'android-launcher/Build-Launcher.ps1',
     "$addon/Bindings.xml", "$addon/FormData.lua", "$addon/PhoneBoxSpellbook.lua", "$addon/$toc"
 )
 

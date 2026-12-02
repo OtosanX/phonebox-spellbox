@@ -116,6 +116,32 @@ async function publish(overrides) {
     });
     await sendArt(sampleArt);
     if (!native) {
+      const partyActions = [
+        ['NEXT_ENEMY', 'Next Enemy'], ['READY_CHECK', 'Ready Check'], ['GROUP_FINDER', 'Group Finder'],
+        ['MARK_SKULL', 'Skull Marker'], ['MARK_CROSS', 'Cross Marker'], ['CLEAR_MARKER', 'Clear Marker'],
+      ].map(([id, name], i) => action(`PARTY:${id}`, name, 'addon', 1010 + i));
+      const missing = action('ADDON:OTHER', 'Other add-on action', 'addon', 1016, { icon: 'texture-999' });
+      await sendArt({ ...sampleArt, unknown: sampleArt.fixture_ambush });
+      await publish({ stealth: false, buttons: [...rogueButtons, ...partyActions, missing], unknownIcon: 'unknown' });
+      await button('Party & Raid').click();
+      const shapes = [];
+      for (const { name } of partyActions) {
+        const svg = button(name).locator('svg');
+        await svg.waitFor();
+        shapes.push(await svg.locator('path').getAttribute('d'));
+      }
+      assert.equal(new Set(shapes).size, partyActions.length, 'Each Party & Raid action has distinct artwork');
+      assert.equal(await button('Cross Marker').locator('path').getAttribute('stroke'), '#ff6268');
+      assert.equal(await button('Skull Marker').locator('path').getAttribute('stroke'), '#ffffff');
+      assert.equal(await button(missing.name).locator('svg, img').count(), 0, 'Missing game artwork uses the label');
+      await publish({ stealth: false, buttons: [...rogueButtons, ...partyActions, missing], gameIcons: false });
+      await button('Skull Marker').locator('svg').waitFor();
+      await button('Home').click();
+      await publish({ stealth: false, buttons: rogueButtons });
+      await button('Party & Raid').waitFor({ state: 'hidden' });
+      await sendArt(sampleArt);
+    }
+    if (!native) {
       const fontSize = () => frame.locator('#fontExample .action').evaluate(node => parseFloat(getComputedStyle(node).fontSize));
       for (const name of ['Spells', 'Adventure']) {
         const settings = frame.getByRole('region', { name: 'SpellBox settings' });
@@ -291,7 +317,8 @@ async function publish(overrides) {
       action('EXIT:DRUID:30', 'Leave Prowl', 'form', 2004, { forms: [30], opensForm: 1, formExit: true }),
       action('DRUID:Bear', 'Bear Form', 'spell', 2005, { opensForm: 5 }),
       action('DRUID:Swipe', 'Swipe', 'form', 2006, { forms: [5] }),
-      action('EXIT:DRUID:caster', 'Return to caster form', 'form', 2007, { forms: [1, 5], formExit: true }),
+      action('EXIT:DRUID:caster', 'Return to caster form', 'form', 2007,
+        { forms: [1, 5], formExit: true, icon: 'fixture_ambush' }),
     ];
     const druid = { character: 'Druid fixture', className: 'Druid', classId: 'DRUID',
       forms: { 1: 'Cat Form', 5: 'Bear Form', 30: 'Stealth Spells' }, buttons: druidButtons };
@@ -314,6 +341,10 @@ async function publish(overrides) {
     await publish({ ...druid, stealth: false, activeForm: 5 });
     await button('Swipe').waitFor();
     await button('Return to caster form').waitFor();
+    if (!native) {
+      await button('Return to caster form').locator('svg').waitFor();
+      assert.equal(await button('Return to caster form').locator('img').count(), 0);
+    }
     assert.equal(await button('Prowl').count(), 0);
     await publish({ ...druid, stealth: false, activeForm: 0 });
     await frame.getByText('Forms', { exact: true }).waitFor();
