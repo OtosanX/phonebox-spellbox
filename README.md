@@ -1,5 +1,7 @@
 # SpellBox (A PhoneBox Add-on)
 
+<img src="docs/media/spellbox-icon.png" alt="SpellBox logo" width="160">
+
 SpellBox turns an editable PhoneBox tile into a touchscreen deck for **WoW Forever 1.60.1**. Browse spells, items, macros, populated action bars, professions and pets. Organize actions into editable submenus, and open class-specific actions when WoW reports the corresponding form or stealth state.
 
 **Beta · Windows 11 x64 · PhoneBox 0.10.4.** The desktop and panel have been tested in an isolated browser setup using the official 0.10.4 release source. See the [verification log](docs/Verification.md) for the scope of testing.
